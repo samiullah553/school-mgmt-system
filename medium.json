@@ -1,0 +1,29 @@
+{
+  "level": "medium",
+  "questions": {
+    "mcq": [
+      { "id": "m-mcq-1", "subject": "Mathematics", "topic": "Algebra", "question": "Solve for x: 3x + 12 = 33", "options": ["5", "7", "9", "11"], "answer": "7", "marks": 2 },
+      { "id": "m-mcq-2", "subject": "Mathematics", "topic": "Geometry", "question": "What is the area of a circle with radius 7? (Use π = 22/7)", "options": ["144", "154", "164", "174"], "answer": "154", "marks": 2 },
+      { "id": "m-mcq-3", "subject": "Science", "topic": "Chemistry", "question": "What is the chemical formula of water?", "options": ["HO", "H2O", "H2O2", "HO2"], "answer": "H2O", "marks": 2 },
+      { "id": "m-mcq-4", "subject": "Science", "topic": "Physics", "question": "Which law states that every action has an equal and opposite reaction?", "options": ["Newton's First Law", "Newton's Second Law", "Newton's Third Law", "Law of Gravity"], "answer": "Newton's Third Law", "marks": 2 },
+      { "id": "m-mcq-5", "subject": "English", "topic": "Literature", "question": "Who wrote 'Romeo and Juliet'?", "options": ["Charles Dickens", "William Shakespeare", "Jane Austen", "Mark Twain"], "answer": "William Shakespeare", "marks": 2 },
+      { "id": "m-mcq-6", "subject": "Computer Science", "topic": "Basics", "question": "What does CPU stand for?", "options": ["Central Processing Unit", "Computer Personal Unit", "Central Program Utility", "Core Processing Unit"], "answer": "Central Processing Unit", "marks": 2 },
+      { "id": "m-mcq-7", "subject": "Mathematics", "topic": "Percentages", "question": "What is 15% of 240?", "options": ["30", "36", "40", "45"], "answer": "36", "marks": 2 },
+      { "id": "m-mcq-8", "subject": "Science", "topic": "Biology", "question": "What is the powerhouse of the cell?", "options": ["Nucleus", "Ribosome", "Mitochondria", "Cell membrane"], "answer": "Mitochondria", "marks": 2 },
+      { "id": "m-mcq-9", "subject": "History", "topic": "Modern History", "question": "When did the Berlin Wall fall?", "options": ["1987", "1988", "1989", "1990"], "answer": "1989", "marks": 2 },
+      { "id": "m-mcq-10", "subject": "Geography", "topic": "Physical Geography", "question": "What is the longest river in the world?", "options": ["Amazon", "Yangtze", "Mississippi", "Nile"], "answer": "Nile", "marks": 2 }
+    ],
+    "short": [
+      { "id": "m-sq-1", "subject": "Mathematics", "topic": "Algebra", "question": "Explain the difference between an equation and an expression. Give one example of each.", "answer": "An expression is a combination of numbers and variables without an equals sign (e.g. 3x + 2). An equation has an equals sign and shows two equal quantities (e.g. 3x + 2 = 8).", "marks": 5, "wordLimit": 80 },
+      { "id": "m-sq-2", "subject": "Science", "topic": "Chemistry", "question": "What are the differences between physical and chemical changes? Give one example of each.", "answer": "Physical change: no new substance formed, reversible (e.g. melting ice). Chemical change: new substance formed, usually irreversible (e.g. burning wood).", "marks": 5, "wordLimit": 80 },
+      { "id": "m-sq-3", "subject": "English", "topic": "Literary Devices", "question": "Define simile and metaphor. Give one example of each.", "answer": "Simile: comparing two things using 'like' or 'as' (e.g. brave as a lion). Metaphor: direct comparison without 'like/as' (e.g. he is a lion in battle).", "marks": 5, "wordLimit": 70 },
+      { "id": "m-sq-4", "subject": "Computer Science", "topic": "Networking", "question": "What is the difference between LAN and WAN?", "answer": "LAN (Local Area Network) covers a small area like a building or campus. WAN (Wide Area Network) covers large geographical areas like countries or continents. The Internet is the largest WAN.", "marks": 5, "wordLimit": 80 },
+      { "id": "m-sq-5", "subject": "History", "topic": "World Wars", "question": "What were the main causes of World War I?", "answer": "Main causes: Militarism (arms race), Alliance systems, Imperialism, Nationalism, and the assassination of Archduke Franz Ferdinand (MAIN acronym).", "marks": 5, "wordLimit": 80 }
+    ],
+    "long": [
+      { "id": "m-lq-1", "subject": "Science", "topic": "Human Body", "question": "Describe the structure and function of the human heart. Explain how blood circulation works through the body.", "answer": "The heart has 4 chambers: left/right atria and ventricles. Deoxygenated blood flows to lungs (pulmonary), oxygenated blood goes to body (systemic). The heart acts as a pump maintaining continuous blood flow.", "marks": 15, "wordLimit": 300 },
+      { "id": "m-lq-2", "subject": "Mathematics", "topic": "Statistics", "question": "Explain mean, median, and mode with examples. When would you use each measure of central tendency?", "answer": "Mean: average (sum/count). Median: middle value when sorted. Mode: most frequent value. Use mean for normal distribution, median for skewed data, mode for categorical data.", "marks": 15, "wordLimit": 300 },
+      { "id": "m-lq-3", "subject": "English", "topic": "Essay Writing", "question": "Write a persuasive essay (at least 250 words) arguing for or against the use of smartphones in schools.", "answer": "Should include: clear thesis, at least 3 supporting arguments with evidence, counterargument acknowledgment, and strong conclusion.", "marks": 15, "wordLimit": 350 }
+    ]
+  }
+}
