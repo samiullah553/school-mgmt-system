@@ -1,0 +1,437 @@
+{
+  "class": "Grade 12-A",
+  "subjects": {
+    "Computer Science": {
+      "easy": {
+        "mcq": [
+          {
+            "id": "g12a-cs-e-mcq-1",
+            "subject": "Computer Science",
+            "topic": "Web Development",
+            "question": "What does HTML stand for?",
+            "options": [
+              "Hypertext Markup Language",
+              "High Tech Modern Language",
+              "Home Tool Markup Language",
+              "Hyper Transfer Markup Level"
+            ],
+            "answer": "Hypertext Markup Language",
+            "marks": 1,
+            "chapter": "Ch: Web Development"
+          },
+          {
+            "id": "g12a-cs-e-mcq-2",
+            "subject": "Computer Science",
+            "topic": "Web Development",
+            "question": "Which language is used for styling web pages?",
+            "options": [
+              "HTML",
+              "Python",
+              "CSS",
+              "Java"
+            ],
+            "answer": "CSS",
+            "marks": 1,
+            "chapter": "Ch: Web Development"
+          },
+          {
+            "id": "g12a-cs-e-mcq-3",
+            "subject": "Computer Science",
+            "topic": "Databases",
+            "question": "What does SQL stand for?",
+            "options": [
+              "Strong Query Language",
+              "Structured Query Language",
+              "System Query Language",
+              "Statistical Query Language"
+            ],
+            "answer": "Structured Query Language",
+            "marks": 1,
+            "chapter": "Ch: Databases"
+          },
+          {
+            "id": "g12a-cs-e-mcq-4",
+            "subject": "Computer Science",
+            "topic": "Cloud Computing",
+            "question": "What is cloud computing?",
+            "options": [
+              "Weather forecasting",
+              "On-demand computing over internet",
+              "Local storage",
+              "Backup solution"
+            ],
+            "answer": "On-demand computing over internet",
+            "marks": 1,
+            "chapter": "Ch: Cloud Computing"
+          },
+          {
+            "id": "g12a-cs-e-mcq-5",
+            "subject": "Computer Science",
+            "topic": "AI",
+            "question": "What does AI stand for?",
+            "options": [
+              "Automatic Intelligence",
+              "Artificial Intelligence",
+              "Advanced Interface",
+              "Application Integration"
+            ],
+            "answer": "Artificial Intelligence",
+            "marks": 1,
+            "chapter": "Ch: AI"
+          }
+        ],
+        "short": [
+          {
+            "id": "g12a-cs-e-sq-1",
+            "subject": "Computer Science",
+            "topic": "Programming",
+            "question": "Write a program to calculate factorial of a number using recursion.",
+            "answer": "def factorial(n): if n <= 1: return 1 else: return n * factorial(n-1)",
+            "marks": 2,
+            "wordLimit": 60,
+            "chapter": "Ch: Programming"
+          },
+          {
+            "id": "g12a-cs-e-sq-2",
+            "subject": "Computer Science",
+            "topic": "Database",
+            "question": "Write a SQL query to select all students with age > 18 from a students table.",
+            "answer": "SELECT * FROM students WHERE age > 18;",
+            "marks": 2,
+            "wordLimit": 40,
+            "chapter": "Ch: Database"
+          }
+        ],
+        "long": [
+          {
+            "id": "g12a-cs-e-lq-1",
+            "subject": "Computer Science",
+            "topic": "Software Development",
+            "question": "Explain SDLC (Software Development Life Cycle) phases.",
+            "answer": "Planning → Analysis → Design → Implementation → Testing → Deployment → Maintenance",
+            "marks": 5,
+            "wordLimit": 150,
+            "chapter": "Ch: Software Development"
+          }
+        ]
+      },
+      "medium": {
+        "mcq": [
+          {
+            "id": "g12a-cs-m-mcq-1",
+            "subject": "Computer Science",
+            "topic": "OOP",
+            "question": "What is inheritance in OOP?",
+            "options": [
+              "Data sharing",
+              "Deriving new class from existing class",
+              "Method overloading",
+              "Variable declaration"
+            ],
+            "answer": "Deriving new class from existing class",
+            "marks": 1,
+            "chapter": "Ch: OOP"
+          },
+          {
+            "id": "g12a-cs-m-mcq-2",
+            "subject": "Computer Science",
+            "topic": "Networks",
+            "question": "What is the OSI model layer responsible for routing?",
+            "options": [
+              "Physical",
+              "Data Link",
+              "Network",
+              "Transport"
+            ],
+            "answer": "Network",
+            "marks": 1,
+            "chapter": "Ch: Networks"
+          }
+        ],
+        "short": [
+          {
+            "id": "g12a-cs-m-sq-1",
+            "subject": "Computer Science",
+            "topic": "Design Patterns",
+            "question": "Explain Singleton design pattern with example.",
+            "answer": "Ensures only one instance of a class. Useful for database connections, logger, configuration managers.",
+            "marks": 3,
+            "wordLimit": 70,
+            "chapter": "Ch: Design Patterns"
+          }
+        ],
+        "long": [
+          {
+            "id": "g12a-cs-m-lq-1",
+            "subject": "Computer Science",
+            "topic": "Web Security",
+            "question": "Explain HTTPS, SSL/TLS, and why they are important for web security.",
+            "answer": "HTTPS encrypts data in transit. SSL/TLS protocols establish secure connection. Prevents man-in-the-middle attacks.",
+            "marks": 6,
+            "wordLimit": 150,
+            "chapter": "Ch: Web Security"
+          }
+        ]
+      },
+      "hard": {
+        "mcq": [
+          {
+            "id": "g12a-cs-h-mcq-1",
+            "subject": "Computer Science",
+            "topic": "Advanced Algorithms",
+            "question": "What is the space complexity of Merge Sort?",
+            "options": [
+              "O(1)",
+              "O(n)",
+              "O(log n)",
+              "O(n²)"
+            ],
+            "answer": "O(n)",
+            "marks": 2,
+            "chapter": "Ch: Advanced Algorithms"
+          }
+        ],
+        "short": [
+          {
+            "id": "g12a-cs-h-sq-1",
+            "subject": "Computer Science",
+            "topic": "Machine Learning",
+            "question": "Explain supervised vs unsupervised learning with examples.",
+            "answer": "Supervised: labeled data (classification, regression). Unsupervised: unlabeled data (clustering, dimensionality reduction).",
+            "marks": 4,
+            "wordLimit": 80,
+            "chapter": "Ch: Machine Learning"
+          }
+        ],
+        "long": [
+          {
+            "id": "g12a-cs-h-lq-1",
+            "subject": "Computer Science",
+            "topic": "DevOps and Deployment",
+            "question": "Explain CI/CD pipeline. How does containerization help in deployment? (300+ words)",
+            "answer": "CI: continuous integration of code changes. CD: continuous deployment to production. Docker provides isolated environments.",
+            "marks": 8,
+            "wordLimit": 300,
+            "chapter": "Ch: DevOps and Deployment"
+          }
+        ]
+      }
+    },
+    "History": {
+      "easy": {
+        "mcq": [
+          {
+            "id": "g12a-h-e-mcq-1",
+            "subject": "History",
+            "topic": "Modern History",
+            "question": "In which year did India gain independence?",
+            "options": [
+              "1945",
+              "1947",
+              "1949",
+              "1950"
+            ],
+            "answer": "1947",
+            "marks": 1,
+            "chapter": "Ch: Modern History"
+          },
+          {
+            "id": "g12a-h-e-mcq-2",
+            "subject": "History",
+            "topic": "World Wars",
+            "question": "Which countries were part of the Axis powers in WWII?",
+            "options": [
+              "US, UK, USSR",
+              "Germany, Italy, Japan",
+              "France, Poland, Belgium",
+              "Canada, Australia, New Zealand"
+            ],
+            "answer": "Germany, Italy, Japan",
+            "marks": 1,
+            "chapter": "Ch: World Wars"
+          },
+          {
+            "id": "g12a-h-e-mcq-3",
+            "subject": "History",
+            "topic": "Renaissance",
+            "question": "The Renaissance originated in which country?",
+            "options": [
+              "France",
+              "Germany",
+              "Italy",
+              "Spain"
+            ],
+            "answer": "Italy",
+            "marks": 1,
+            "chapter": "Ch: Renaissance"
+          },
+          {
+            "id": "g12a-h-e-mcq-4",
+            "subject": "History",
+            "topic": "Civilizations",
+            "question": "Which is the oldest civilization?",
+            "options": [
+              "Egyptian",
+              "Mesopotamian",
+              "Indus Valley",
+              "Chinese"
+            ],
+            "answer": "Mesopotamian",
+            "marks": 1,
+            "chapter": "Ch: Civilizations"
+          },
+          {
+            "id": "g12a-h-e-mcq-5",
+            "subject": "History",
+            "topic": "Revolutions",
+            "question": "In which year did the French Revolution begin?",
+            "options": [
+              "1787",
+              "1788",
+              "1789",
+              "1790"
+            ],
+            "answer": "1789",
+            "marks": 1,
+            "chapter": "Ch: Revolutions"
+          }
+        ],
+        "short": [
+          {
+            "id": "g12a-h-e-sq-1",
+            "subject": "History",
+            "topic": "Freedom Struggle",
+            "question": "List three leaders of Indian independence movement.",
+            "answer": "Mahatma Gandhi, Jawaharlal Nehru, Sardar Vallabhbhai Patel (or others like Subhas Chandra Bose, Aurobindo)",
+            "marks": 2,
+            "wordLimit": 40,
+            "chapter": "Ch: Freedom Struggle"
+          },
+          {
+            "id": "g12a-h-e-sq-2",
+            "subject": "History",
+            "topic": "Ancient Rome",
+            "question": "Name two famous Roman emperors.",
+            "answer": "Julius Caesar, Augustus, Nero, Trajan, Marcus Aurelius (any two)",
+            "marks": 2,
+            "wordLimit": 30,
+            "chapter": "Ch: Ancient Rome"
+          }
+        ],
+        "long": [
+          {
+            "id": "g12a-h-e-lq-1",
+            "subject": "History",
+            "topic": "Colonialism",
+            "question": "Explain how colonialism affected the development of countries.",
+            "answer": "Economic exploitation, cultural suppression, infrastructure development but for extraction. Long-term impacts on societies.",
+            "marks": 5,
+            "wordLimit": 150,
+            "chapter": "Ch: Colonialism"
+          }
+        ]
+      },
+      "medium": {
+        "mcq": [
+          {
+            "id": "g12a-h-m-mcq-1",
+            "subject": "History",
+            "topic": "Industrial Revolution",
+            "question": "The Industrial Revolution began in which country?",
+            "options": [
+              "France",
+              "Germany",
+              "Britain",
+              "USA"
+            ],
+            "answer": "Britain",
+            "marks": 1,
+            "chapter": "Ch: Industrial Revolution"
+          },
+          {
+            "id": "g12a-h-m-mcq-2",
+            "subject": "History",
+            "topic": "Cold War",
+            "question": "When did the Cold War end?",
+            "options": [
+              "1985",
+              "1989",
+              "1991",
+              "1995"
+            ],
+            "answer": "1991",
+            "marks": 1,
+            "chapter": "Ch: Cold War"
+          }
+        ],
+        "short": [
+          {
+            "id": "g12a-h-m-sq-1",
+            "subject": "History",
+            "topic": "Imperialism",
+            "question": "Discuss the impacts of imperialism on colonized nations.",
+            "answer": "Political control, economic drain, cultural suppression, creation of artificial borders, social disruption.",
+            "marks": 3,
+            "wordLimit": 80,
+            "chapter": "Ch: Imperialism"
+          }
+        ],
+        "long": [
+          {
+            "id": "g12a-h-m-lq-1",
+            "subject": "History",
+            "topic": "World Wars",
+            "question": "Compare causes and consequences of WWI and WWII. How did WWII emerge from WWII outcomes?",
+            "answer": "WWI: alliances, militarism, imperialism. WWII: Treaty of Versailles' harsh terms, economic crisis, fascism rise. Cause-effect chain.",
+            "marks": 6,
+            "wordLimit": 200,
+            "chapter": "Ch: World Wars"
+          }
+        ]
+      },
+      "hard": {
+        "mcq": [
+          {
+            "id": "g12a-h-h-mcq-1",
+            "subject": "History",
+            "topic": "Historiography",
+            "question": "What is the role of primary sources in historical research?",
+            "options": [
+              "Entertainment",
+              "Direct evidence from the time period",
+              "Later interpretations",
+              "Theoretical frameworks"
+            ],
+            "answer": "Direct evidence from the time period",
+            "marks": 2,
+            "chapter": "Ch: Historiography"
+          }
+        ],
+        "short": [
+          {
+            "id": "g12a-h-h-sq-1",
+            "subject": "History",
+            "topic": "Social History",
+            "question": "Analyze how social movements shaped modern societies.",
+            "answer": "Suffrage movement → women's rights. Labor movements → workers' rights. Civil rights → equality. Each changed social structures.",
+            "marks": 4,
+            "wordLimit": 100,
+            "chapter": "Ch: Social History"
+          }
+        ],
+        "long": [
+          {
+            "id": "g12a-h-h-lq-1",
+            "subject": "History",
+            "topic": "Historiography",
+            "question": "Discuss how different historical perspectives interpret the same event. How do bias and context affect historical interpretation? (350+ words)",
+            "answer": "Different interpretations based on perspective, available evidence, historian's bias. Context crucial. Debate in historiography.",
+            "marks": 8,
+            "wordLimit": 350,
+            "chapter": "Ch: Historiography"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,483 @@
+{
+  "class": "Grade 11-A",
+  "subjects": {
+    "Computer Science": {
+      "easy": {
+        "mcq": [
+          {
+            "id": "g11a-cs-e-mcq-1",
+            "subject": "Computer Science",
+            "topic": "Basics",
+            "question": "What does CPU stand for?",
+            "options": [
+              "Central Process Unit",
+              "Central Processing Unit",
+              "Central Processor Unit",
+              "Core Processing Unit"
+            ],
+            "answer": "Central Processing Unit",
+            "marks": 1,
+            "chapter": "Ch: Basics"
+          },
+          {
+            "id": "g11a-cs-e-mcq-2",
+            "subject": "Computer Science",
+            "topic": "Programming",
+            "question": "Which of these is a programming language?",
+            "options": [
+              "HTML",
+              "Python",
+              "CSS",
+              "XML"
+            ],
+            "answer": "Python",
+            "marks": 1,
+            "chapter": "Ch: Programming"
+          },
+          {
+            "id": "g11a-cs-e-mcq-3",
+            "subject": "Computer Science",
+            "topic": "Database",
+            "question": "What is a database?",
+            "options": [
+              "A storage device",
+              "Organized collection of data",
+              "A programming tool",
+              "A network protocol"
+            ],
+            "answer": "Organized collection of data",
+            "marks": 1,
+            "chapter": "Ch: Database"
+          },
+          {
+            "id": "g11a-cs-e-mcq-4",
+            "subject": "Computer Science",
+            "topic": "Networks",
+            "question": "What does IP stand for?",
+            "options": [
+              "Internet Program",
+              "Information Protocol",
+              "Internet Protocol",
+              "Internal Protocol"
+            ],
+            "answer": "Internet Protocol",
+            "marks": 1,
+            "chapter": "Ch: Networks"
+          },
+          {
+            "id": "g11a-cs-e-mcq-5",
+            "subject": "Computer Science",
+            "topic": "Security",
+            "question": "What is encryption?",
+            "options": [
+              "Compression of data",
+              "Encoding data for security",
+              "Deletion of files",
+              "Backup of files"
+            ],
+            "answer": "Encoding data for security",
+            "marks": 1,
+            "chapter": "Ch: Security"
+          }
+        ],
+        "short": [
+          {
+            "id": "g11a-cs-e-sq-1",
+            "subject": "Computer Science",
+            "topic": "Algorithm",
+            "question": "Write pseudocode to find the largest number among three given numbers.",
+            "answer": "Read a, b, c. max = a. If b > max, max = b. If c > max, max = c. Print max.",
+            "marks": 2,
+            "wordLimit": 50,
+            "chapter": "Ch: Algorithm"
+          },
+          {
+            "id": "g11a-cs-e-sq-2",
+            "subject": "Computer Science",
+            "topic": "Data Types",
+            "question": "Explain different data types with examples.",
+            "answer": "Integer (5), Float (3.14), String ('hello'), Boolean (true/false)",
+            "marks": 2,
+            "wordLimit": 50,
+            "chapter": "Ch: Data Types"
+          }
+        ],
+        "long": [
+          {
+            "id": "g11a-cs-e-lq-1",
+            "subject": "Computer Science",
+            "topic": "Problem Solving",
+            "question": "Explain the steps to solve a problem using a computer.",
+            "answer": "Understand problem → Analyze → Design solution → Code → Test → Debug → Implement",
+            "marks": 5,
+            "wordLimit": 120,
+            "chapter": "Ch: Problem Solving"
+          }
+        ]
+      },
+      "medium": {
+        "mcq": [
+          {
+            "id": "g11a-cs-m-mcq-1",
+            "subject": "Computer Science",
+            "topic": "OOP",
+            "question": "What is encapsulation in OOP?",
+            "options": [
+              "Wrapping data and methods",
+              "Inheritance",
+              "Polymorphism",
+              "Abstraction"
+            ],
+            "answer": "Wrapping data and methods",
+            "marks": 1,
+            "chapter": "Ch: OOP"
+          },
+          {
+            "id": "g11a-cs-m-mcq-2",
+            "subject": "Computer Science",
+            "topic": "Searching",
+            "question": "Which searching algorithm is most efficient for sorted arrays?",
+            "options": [
+              "Linear Search",
+              "Binary Search",
+              "Bubble Sort",
+              "Selection Sort"
+            ],
+            "answer": "Binary Search",
+            "marks": 1,
+            "chapter": "Ch: Searching"
+          }
+        ],
+        "short": [
+          {
+            "id": "g11a-cs-m-sq-1",
+            "subject": "Computer Science",
+            "topic": "Arrays",
+            "question": "Write a program to reverse an array of 5 elements.",
+            "answer": "Use two pointers, swap from start and end, move inward. Time complexity: O(n)",
+            "marks": 3,
+            "wordLimit": 60,
+            "chapter": "Ch: Arrays"
+          }
+        ],
+        "long": [
+          {
+            "id": "g11a-cs-m-lq-1",
+            "subject": "Computer Science",
+            "topic": "Sorting",
+            "question": "Explain Quick Sort algorithm with time complexity analysis.",
+            "answer": "Divide and conquer approach using pivot. Time: O(n log n) avg, O(n²) worst case. Space: O(log n)",
+            "marks": 6,
+            "wordLimit": 150,
+            "chapter": "Ch: Sorting"
+          }
+        ]
+      },
+      "hard": {
+        "mcq": [
+          {
+            "id": "g11a-cs-h-mcq-1",
+            "subject": "Computer Science",
+            "topic": "Algorithms",
+            "question": "What is the time complexity of finding an element in a balanced BST?",
+            "options": [
+              "O(1)",
+              "O(n)",
+              "O(log n)",
+              "O(n log n)"
+            ],
+            "answer": "O(log n)",
+            "marks": 2,
+            "chapter": "Ch: Algorithms"
+          }
+        ],
+        "short": [
+          {
+            "id": "g11a-cs-h-sq-1",
+            "subject": "Computer Science",
+            "topic": "Dynamic Programming",
+            "question": "Explain memoization in dynamic programming.",
+            "answer": "Technique to store results of subproblems to avoid redundant calculations and improve efficiency.",
+            "marks": 4,
+            "wordLimit": 80,
+            "chapter": "Ch: Dynamic Programming"
+          }
+        ],
+        "long": [
+          {
+            "id": "g11a-cs-h-lq-1",
+            "subject": "Computer Science",
+            "topic": "Advanced Algorithms",
+            "question": "Explain Dijkstra's algorithm for finding shortest path. How does it differ from DFS and BFS? (300+ words)",
+            "answer": "Dijkstra uses greedy approach with priority queue. DFS/BFS don't handle weighted graphs. Dijkstra: O((V+E)logV)",
+            "marks": 8,
+            "wordLimit": 300,
+            "chapter": "Ch: Advanced Algorithms"
+          }
+        ]
+      }
+    },
+    "English": {
+      "easy": {
+        "mcq": [
+          {
+            "id": "g11a-e-e-mcq-1",
+            "subject": "English",
+            "topic": "Grammar",
+            "question": "What is the correct form? 'I wish I ___ a bird.'",
+            "options": [
+              "was",
+              "were",
+              "am",
+              "be"
+            ],
+            "answer": "were",
+            "marks": 1,
+            "chapter": "Ch 1: Grammar & Writing"
+          }
+        ],
+        "short": [
+          {
+            "id": "g11a-e-e-sq-1",
+            "subject": "English",
+            "topic": "Writing",
+            "question": "Write a formal letter to your principal requesting a field trip.",
+            "answer": "Letter should have proper format: address, date, greeting, body with purpose, closing.",
+            "marks": 3,
+            "wordLimit": 100,
+            "chapter": "Ch 1: Grammar & Writing"
+          }
+        ],
+        "long": [
+          {
+            "id": "g11a-e-e-lq-1",
+            "subject": "English",
+            "topic": "Composition",
+            "question": "Write a travelogue about a place you visited (250-300 words).",
+            "answer": "Should describe journey, places visited, experiences, and impressions in engaging narrative style.",
+            "marks": 5,
+            "wordLimit": 300,
+            "chapter": "Ch: Composition"
+          }
+        ]
+      },
+      "medium": {
+        "mcq": [
+          {
+            "id": "g11a-e-m-mcq-1",
+            "subject": "English",
+            "topic": "Literature",
+            "question": "Who wrote 'Hamlet'?",
+            "options": [
+              "Marlowe",
+              "Shakespeare",
+              "Jonson",
+              "Webster"
+            ],
+            "answer": "Shakespeare",
+            "marks": 1,
+            "chapter": "Ch 2: Literature"
+          }
+        ],
+        "short": [
+          {
+            "id": "g11a-e-m-sq-1",
+            "subject": "English",
+            "topic": "Criticism",
+            "question": "Analyze the tragic flaw in Oedipus.",
+            "answer": "Tragic flaw: hamartia leads to downfall. Oedipus's pride and inability to accept fate.",
+            "marks": 3,
+            "wordLimit": 80,
+            "chapter": "Ch: Criticism"
+          }
+        ],
+        "long": [
+          {
+            "id": "g11a-e-m-lq-1",
+            "subject": "English",
+            "topic": "Essay",
+            "question": "Write a persuasive essay on 'Why Art and Literature Matter' (300-350 words).",
+            "answer": "Essay should argue importance of arts with evidence, counterarguments, and conclusion.",
+            "marks": 7,
+            "wordLimit": 350,
+            "chapter": "Ch 3: Essay Writing"
+          }
+        ]
+      },
+      "hard": {
+        "mcq": [
+          {
+            "id": "g11a-e-h-mcq-1",
+            "subject": "English",
+            "topic": "Literary Analysis",
+            "question": "What is the term for unreliable narrator used to deceive the reader?",
+            "options": [
+              "Protagonist",
+              "Antagonist",
+              "Unreliable narrator",
+              "Foil"
+            ],
+            "answer": "Unreliable narrator",
+            "marks": 2,
+            "chapter": "Ch: Literary Analysis"
+          }
+        ],
+        "short": [
+          {
+            "id": "g11a-e-h-sq-1",
+            "subject": "English",
+            "topic": "Interpretation",
+            "question": "Interpret the symbolism of the ring in 'The Lord of the Rings'.",
+            "answer": "Ring symbolizes power, corruption, and the struggle between good and evil. One Ring = absolute power corrupting.",
+            "marks": 4,
+            "wordLimit": 100,
+            "chapter": "Ch 4: Literary Criticism"
+          }
+        ],
+        "long": [
+          {
+            "id": "g11a-e-h-lq-1",
+            "subject": "English",
+            "topic": "Textual Analysis",
+            "question": "Perform a detailed textual analysis of a given passage, examining imagery, tone, and literary devices (350+ words).",
+            "answer": "Analysis should examine all elements systematically, explain their effect on meaning and reader.",
+            "marks": 8,
+            "wordLimit": 350,
+            "chapter": "Ch: Textual Analysis"
+          }
+        ]
+      }
+    },
+    "Physics": {
+      "easy": {
+        "mcq": [
+          {
+            "id": "g11a-ph-e-mcq-1",
+            "subject": "Physics",
+            "topic": "Rotational Motion",
+            "question": "What is the SI unit of angular velocity?",
+            "options": [
+              "rad/s",
+              "rpm",
+              "m/s",
+              "rad/s²"
+            ],
+            "answer": "rad/s",
+            "marks": 1,
+            "chapter": "Ch: Rotational Motion"
+          }
+        ],
+        "short": [
+          {
+            "id": "g11a-ph-e-sq-1",
+            "subject": "Physics",
+            "topic": "Gravitation",
+            "question": "State Newton's law of universal gravitation.",
+            "answer": "F = G(m₁m₂)/r². Gravitational force is directly proportional to masses and inversely proportional to distance squared.",
+            "marks": 2,
+            "wordLimit": 60,
+            "chapter": "Ch: Gravitation"
+          }
+        ],
+        "long": [
+          {
+            "id": "g11a-ph-e-lq-1",
+            "subject": "Physics",
+            "topic": "Waves and Oscillations",
+            "question": "Explain simple harmonic motion and its relation to circular motion.",
+            "answer": "SHM is projection of uniform circular motion on diameter. x = A sin(ωt), v = A cos(ωt), a = -A sin(ωt).",
+            "marks": 5,
+            "wordLimit": 120,
+            "chapter": "Ch: Waves and Oscillations"
+          }
+        ]
+      },
+      "medium": {
+        "mcq": [
+          {
+            "id": "g11a-ph-m-mcq-1",
+            "subject": "Physics",
+            "topic": "Modern Physics",
+            "question": "What is the photon energy formula?",
+            "options": [
+              "E = hf",
+              "E = mc²",
+              "E = F·d",
+              "E = ½mv²"
+            ],
+            "answer": "E = hf",
+            "marks": 1,
+            "chapter": "Ch: Modern Physics"
+          }
+        ],
+        "short": [
+          {
+            "id": "g11a-ph-m-sq-1",
+            "subject": "Physics",
+            "topic": "Semiconductors",
+            "question": "Explain the difference between intrinsic and extrinsic semiconductors.",
+            "answer": "Intrinsic: pure semiconductor (Si, Ge). Extrinsic: doped with donor/acceptor impurities (n-type/p-type).",
+            "marks": 3,
+            "wordLimit": 70,
+            "chapter": "Ch: Semiconductors"
+          }
+        ],
+        "long": [
+          {
+            "id": "g11a-ph-m-lq-1",
+            "subject": "Physics",
+            "topic": "Quantum Mechanics",
+            "question": "Explain the photoelectric effect and Einstein's explanation using photon concept.",
+            "answer": "Light strikes metal → electrons emitted. Threshold frequency must be exceeded. E = hf - φ (φ = work function).",
+            "marks": 6,
+            "wordLimit": 150,
+            "chapter": "Ch 6: Modern Physics"
+          }
+        ]
+      },
+      "hard": {
+        "mcq": [
+          {
+            "id": "g11a-ph-h-mcq-1",
+            "subject": "Physics",
+            "topic": "Nuclear Physics",
+            "question": "What is the mass defect?",
+            "options": [
+              "Loss of mass during nuclear reaction",
+              "Mass of neutrons",
+              "Mass of protons",
+              "Atomic mass number"
+            ],
+            "answer": "Loss of mass during nuclear reaction",
+            "marks": 2,
+            "chapter": "Ch: Nuclear Physics"
+          }
+        ],
+        "short": [
+          {
+            "id": "g11a-ph-h-sq-1",
+            "subject": "Physics",
+            "topic": "Particle Physics",
+            "question": "What are fundamental particles and standard model?",
+            "answer": "Quarks, leptons, gauge bosons. 17 fundamental particles explain all matter and forces.",
+            "marks": 4,
+            "wordLimit": 80,
+            "chapter": "Ch: Particle Physics"
+          }
+        ],
+        "long": [
+          {
+            "id": "g11a-ph-h-lq-1",
+            "subject": "Physics",
+            "topic": "Relativity and Modern Physics",
+            "question": "Derive E=mc² and explain its significance. How does it relate to mass-energy equivalence? (300+ words)",
+            "answer": "Derivation from special relativity. Shows mass can convert to energy. Basis for nuclear power and weapons.",
+            "marks": 8,
+            "wordLimit": 300,
+            "chapter": "Ch: Relativity and Modern Physics"
+          }
+        ]
+      }
+    }
+  }
+}

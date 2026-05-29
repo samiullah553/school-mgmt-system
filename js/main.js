@@ -1,19 +1,3 @@
-// ═══════════════════════════════════════════════════
-// DATABASE  — JSON-file-first approach
-// ═══════════════════════════════════════════════════
-let DB = {
-  students:[], teachers:[], classes:[], subjects:[],
-  attendance:{}, grades:[], payments:[], announcements:[], library:[],
-  settings:{ name:'EduNexus Academy', principal:'Dr. Sarah Johnson', phone:'+1 555-0100', address:'123 Education Blvd' }
-};
-
-// Autosave to localStorage (fallback between sessions)
-const _save = () => { try{ localStorage.setItem('enx_db', JSON.stringify(DB)); }catch(e){} };
-const _load = () => {
-  try{ const s=localStorage.getItem('enx_db'); if(s){ DB=JSON.parse(s); return; } } catch(e){}
-  _seed();
-};
-
 // ── Export entire DB as JSON file ──
 function exportAll(){
   const blob = new Blob([JSON.stringify(DB, null, 2)], {type:'application/json'});
@@ -35,9 +19,6 @@ function importAll(e){
 }
 // ── Export one section ──
 function exportSection(sec){
-  const payload = { section:sec, exportedAt:new Date().toISOString(), data:DB[sec] };
-  _dl(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}), `${sec}_${_today()}.json`);
-  toast(`${sec}.json exported`);
 }
 // ── Import one section ──
 function importSection(sec, e){
@@ -47,6 +28,8 @@ function importSection(sec, e){
     try{
       const p = JSON.parse(ev.target.result);
       DB[sec] = Array.isArray(p) ? p : (Array.isArray(p.data) ? p.data : (() => { throw 0; })());
+      if(sec === 'students') DB[sec] = normalizeStudents(DB[sec]);
+      if(sec === 'teachers') DB[sec] = normalizeTeachers(DB[sec]);
       _save(); renderPage(sec);
       toast(`${sec} imported — ${DB[sec].length} records`);
     } catch{ toast('Invalid JSON / wrong section','e'); }
@@ -70,23 +53,8 @@ function _seed(){
     {id:'c4',name:'Grade 11',section:'A',teacher:'t4',capacity:30,room:'201',fee:5500},
     {id:'c5',name:'Grade 12',section:'A',teacher:'t5',capacity:30,room:'202',fee:6000},
   ];
-  DB.teachers=[
-    {id:'t1',fname:'Robert',lname:'Mitchell',empid:'TCH-001',dept:'Science',qual:'M.Sc. Physics',exp:8,contact:'+1 555-0101',email:'rmitchell@edu.com',salary:4200,join:'2017-08-15',status:'Active',subjects:['Physics','Chemistry']},
-    {id:'t2',fname:'Amanda',lname:'Chen',empid:'TCH-002',dept:'Mathematics',qual:'M.Sc. Mathematics',exp:6,contact:'+1 555-0102',email:'achen@edu.com',salary:4000,join:'2019-07-20',status:'Active',subjects:['Algebra','Calculus']},
-    {id:'t3',fname:'James',lname:'Williams',empid:'TCH-003',dept:'English',qual:'M.A. English Literature',exp:10,contact:'+1 555-0103',email:'jwilliams@edu.com',salary:3900,join:'2015-08-01',status:'Active',subjects:['English','Literature']},
-    {id:'t4',fname:'Priya',lname:'Sharma',empid:'TCH-004',dept:'Computer Science',qual:'M.Tech CS',exp:5,contact:'+1 555-0104',email:'psharma@edu.com',salary:4500,join:'2020-01-10',status:'Active',subjects:['Programming','Web Dev']},
-    {id:'t5',fname:'Carlos',lname:'Rivera',empid:'TCH-005',dept:'Social Studies',qual:'M.A. History',exp:12,contact:'+1 555-0105',email:'crivera@edu.com',salary:3800,join:'2013-09-05',status:'Active',subjects:['History','Geography']},
-  ];
-  DB.students=[
-    {id:'s1',fname:'Ethan',lname:'Parker',roll:'2025-001',dob:'2009-03-15',gender:'Male',classId:'c2',parent:'Mark Parker',contact:'+1 555-1001',email:'eparker@gmail.com',fee:5000,paid:3000,status:'Active',blood:'O+',addr:'45 Oak Lane'},
-    {id:'s2',fname:'Sophia',lname:'Turner',roll:'2025-002',dob:'2009-07-22',gender:'Female',classId:'c2',parent:'Helen Turner',contact:'+1 555-1002',email:'sturner@gmail.com',fee:5000,paid:5000,status:'Active',blood:'A+',addr:'78 Maple Ave'},
-    {id:'s3',fname:'Liam',lname:'Johnson',roll:'2025-003',dob:'2009-11-05',gender:'Male',classId:'c3',parent:'Sarah Johnson',contact:'+1 555-1003',email:'ljohnson@gmail.com',fee:5000,paid:2500,status:'Active',blood:'B+',addr:'23 Pine Rd'},
-    {id:'s4',fname:'Ava',lname:'Martinez',roll:'2025-004',dob:'2010-01-18',gender:'Female',classId:'c1',parent:'Carlos Martinez',contact:'+1 555-1004',email:'amartinez@gmail.com',fee:4500,paid:4500,status:'Active',blood:'AB+',addr:'56 Elm Street'},
-    {id:'s5',fname:'Noah',lname:'Wilson',roll:'2025-005',dob:'2008-08-30',gender:'Male',classId:'c4',parent:'David Wilson',contact:'+1 555-1005',email:'nwilson@gmail.com',fee:5500,paid:0,status:'Active',blood:'O-',addr:'12 Cedar Blvd'},
-    {id:'s6',fname:'Isabella',lname:'Brown',roll:'2025-006',dob:'2009-05-12',gender:'Female',classId:'c2',parent:'Jennifer Brown',contact:'+1 555-1006',email:'ibrown@gmail.com',fee:5000,paid:5000,status:'Active',blood:'A-',addr:'89 Birch Way'},
-    {id:'s7',fname:'Mason',lname:'Davis',roll:'2025-007',dob:'2009-09-25',gender:'Male',classId:'c3',parent:'Thomas Davis',contact:'+1 555-1007',email:'mdavis@gmail.com',fee:5000,paid:2000,status:'Active',blood:'B-',addr:'34 Walnut Dr'},
-    {id:'s8',fname:'Charlotte',lname:'Lee',roll:'2025-008',dob:'2007-12-03',gender:'Female',classId:'c5',parent:'Grace Lee',contact:'+1 555-1008',email:'clee@gmail.com',fee:6000,paid:6000,status:'Active',blood:'O+',addr:'67 Spruce St'},
-  ];
+  if (!DB.teachers.length) DB.teachers = [];
+  if (!DB.students.length) DB.students = [];
   DB.subjects=[
     {id:'sb1',name:'Physics',code:'PHY-101',dept:'Science',teacher:'t1',classes:'Grade 10, Grade 11',credits:4},
     {id:'sb2',name:'Mathematics',code:'MAT-101',dept:'Mathematics',teacher:'t2',classes:'Grade 9, Grade 10',credits:5},
@@ -114,172 +82,8 @@ function _seed(){
     {id:'lb4',title:'World History',isbn:'978-0-13-567',author:'William McNeill',cat:'History',copies:5,available:3},
     {id:'lb5',title:'Introduction to Programming',isbn:'978-0-07-245',author:'John Zelle',cat:'Science',copies:12,available:9},
   ];
-  const t=_today();
-  DB.attendance={};DB.attendance[t]={};
-  DB.students.forEach(s=>{ DB.attendance[t][s.id]=Math.random()>.15?'P':'A'; });
+  DB.attendance = {};
   _save();
-}
-
-// ══ UTILS ══
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,4);
-const getCls=id=>DB.classes.find(c=>c.id===id);
-const getTch=id=>DB.teachers.find(t=>t.id===id);
-const getStu=id=>DB.students.find(s=>s.id===id);
-const clsName=id=>{const c=getCls(id);return c?`${c.name}-${c.section}`:'—';};
-const tchName=id=>{const t=getTch(id);return t?`${t.fname} ${t.lname}`:'—';};
-const AVC=['av-b','av-g','av-gr','av-p','av-r','av-o'];
-const avHTML=(name,i)=>{const ini=name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();return`<div class="av ${AVC[i%AVC.length]}">${ini}</div>`;};
-const grade=p=>p>=90?'A':p>=80?'B':p>=70?'C':p>=60?'D':'F';
-
-function toast(msg,t='s'){
-  const el=document.getElementById('toast');
-  el.className=`toast on t${t}`;
-  el.querySelector('i').className=t==='s'?'ti ti-circle-check':'ti ti-circle-x';
-  document.getElementById('toast-msg').textContent=msg;
-  clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('on'),3200);
-}
-
-// ══ NAV ══
-const ptitles={
-  dashboard:['Dashboard','Welcome back, Administrator'],
-  students:['Students','Manage student records'],teachers:['Teachers','Teaching staff'],
-  classes:['Classes & Sections','Manage classes'],subjects:['Subjects','Curriculum'],
-  schedule:['Schedule','Weekly timetable'],attendance:['Attendance','Mark & track'],
-  grades:['Grades & Results','Academic performance'],finance:['Finance & Fees','Fee management'],
-  exammaker:['Exam Maker','Build exams from JSON question banks'],
-  announce:['Announcements','School communications'],library:['Library','Book management'],
-  settings:['Settings','System configuration']
-};
-let curPage='dashboard';
-function nav(page,el){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
-  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
-  document.getElementById('p-'+page).classList.add('on');
-  if(el) el.classList.add('on');
-  else document.querySelectorAll('.ni').forEach(n=>{ if(n.getAttribute('onclick')?.includes(`'${page}'`)) n.classList.add('on'); });
-  const[tt,ss]=ptitles[page]||[page,''];
-  document.getElementById('ptitle').childNodes[0].textContent=tt;
-  document.getElementById('psub').textContent=ss;
-  curPage=page; renderPage(page);
-}
-function renderPage(p){
-  ({dashboard:renderDash,students:renderStu,teachers:renderTch,classes:renderCls,
-    subjects:renderSub,schedule:renderSched,attendance:renderAttPage,grades:renderGrd,
-    finance:renderFin,exammaker:renderEM,announce:renderAnn,library:renderLib})[p]?.();
-}
-
-// ══ DASHBOARD ══
-function renderDash(){
-  document.getElementById('st-stu').textContent=DB.students.length;
-  document.getElementById('st-tch').textContent=DB.teachers.length;
-  document.getElementById('st-cls').textContent=DB.classes.length;
-  const col=DB.students.reduce((s,x)=>s+x.paid,0);
-  document.getElementById('st-fee').textContent='$'+col.toLocaleString();
-  // recent students
-  document.getElementById('dash-stu').innerHTML=DB.students.slice(-5).reverse().map((s,i)=>`<tr><td><div class="fc">${avHTML(s.fname+' '+s.lname,i)}<div><div style="font-weight:500">${s.fname} ${s.lname}</div><div style="font-size:10px;color:var(--w40)">${s.roll}</div></div></div></td><td>${clsName(s.classId)}</td><td><span class="badge ${s.status==='Active'?'bg':s.status==='Graduated'?'bb':'br'}">${s.status}</span></td></tr>`).join('');
-  // announcements
-  const ico={General:'ti-bell',Academic:'ti-book',Event:'ti-calendar-event',Holiday:'ti-beach',Exam:'ti-file-text',Sports:'ti-trophy'};
-  document.getElementById('dash-ann').innerHTML=DB.announcements.slice(0,3).map(a=>`<div class="ann-i"><div class="ann-ico" style="background:var(--navy3)"><i class="ti ${ico[a.cat]||'ti-bell'}" style="color:var(--gold)"></i></div><div><div style="font-size:12.5px;font-weight:500">${a.title}</div><div style="display:flex;gap:5px;margin-top:3px"><span class="badge ${a.priority==='Urgent'?'br':a.priority==='High'?'bo':'bb'}" style="font-size:9.5px">${a.priority}</span><span style="font-size:10px;color:var(--w40)">${a.date}</span></div></div></div>`).join('');
-  // fee chart
-  const vals=[28,34,22,42,38,50,45,60,55,70,65,80];const mx=Math.max(...vals);
-  document.getElementById('feechart').innerHTML=vals.map(v=>`<div style="flex:1;border-radius:3px 3px 0 0;background:var(--gold);opacity:${.22+.78*v/mx};height:${(v/mx)*68}px"></div>`).join('');
-  // attendance
-  const t=_today();const att=DB.attendance[t]||{};
-  const p=Object.values(att).filter(v=>v==='P').length;const tot=Object.values(att).length;
-  const rate=tot?Math.round(p/tot*100):0;
-  document.getElementById('att-p').textContent=p;
-  document.getElementById('att-a').textContent=tot-p;
-  document.getElementById('att-r').textContent=rate+'%';
-  document.getElementById('att-bar').style.width=rate+'%';
-}
-
-// ══ STUDENTS ══
-let sF={q:'',cls:'',stat:''};
-function renderStu(list){
-  if(!list) list=DB.students;
-  const cf=document.getElementById('stu-cls-flt');
-  cf.innerHTML='<option value="">All Classes</option>'+DB.classes.map(c=>`<option value="${c.id}">${c.name}-${c.section}</option>`).join('');
-  const tb=document.getElementById('stu-tbody');
-  if(!list.length){tb.innerHTML=`<tr><td colspan="8"><div class="empty"><i class="ti ti-users"></i><p>No students found</p></div></td></tr>`;return;}
-  tb.innerHTML=list.map((s,i)=>{const c=getCls(s.classId);const bal=s.fee-s.paid;return`<tr>
-    <td><div class="fc">${avHTML(s.fname+' '+s.lname,i)}<div><div style="font-weight:500">${s.fname} ${s.lname}</div><div style="font-size:10px;color:var(--w40)">${s.email}</div></div></div></td>
-    <td style="color:var(--gold);font-family:'Syne',sans-serif;font-weight:600">${s.roll}</td>
-    <td>${c?c.name+'-'+c.section:'—'}</td><td>${s.parent}</td><td style="font-size:12px">${s.contact}</td>
-    <td><div style="font-size:12px"><span style="color:var(--green)">$${s.paid.toLocaleString()}</span>/$${s.fee.toLocaleString()}</div>${bal>0?`<div style="font-size:10px;color:var(--red)">-$${bal.toLocaleString()}</div>`:''}</td>
-    <td><span class="badge ${s.status==='Active'?'bg':s.status==='Graduated'?'bb':'br'}">${s.status}</span></td>
-    <td><div style="display:flex;gap:4px">
-      <button class="btn btn-g btn-sm" onclick="viewStu('${s.id}')"><i class="ti ti-eye"></i></button>
-      <button class="btn btn-g btn-sm" onclick="editStu('${s.id}')"><i class="ti ti-edit"></i></button>
-      <button class="btn btn-d btn-sm" onclick="delStu('${s.id}')"><i class="ti ti-trash"></i></button>
-    </div></td>
-  </tr>`;}).join('');
-}
-function filterStu(v){sF.q=v;_apSF();}function filterStuCls(v){sF.cls=v;_apSF();}function filterStuStat(v){sF.stat=v;_apSF();}
-function _apSF(){let l=DB.students;if(sF.q)l=l.filter(s=>`${s.fname} ${s.lname} ${s.roll}`.toLowerCase().includes(sF.q.toLowerCase()));if(sF.cls)l=l.filter(s=>s.classId===sF.cls);if(sF.stat)l=l.filter(s=>s.status===sF.stat);renderStu(l);}
-function editStu(id){
-  const s=getStu(id);if(!s)return;
-  _popCls('sf-cls');
-  document.getElementById('stu-mod-t').textContent='Edit Student';
-  (['fn','ln','roll','dob','gen','par','con','em','fee','stat','bld','addr']).forEach(()=>{});
-  document.getElementById('sf-fn').value=s.fname;document.getElementById('sf-ln').value=s.lname;document.getElementById('sf-roll').value=s.roll;
-  document.getElementById('sf-dob').value=s.dob||'';document.getElementById('sf-gen').value=s.gender;document.getElementById('sf-cls').value=s.classId;
-  document.getElementById('sf-par').value=s.parent;document.getElementById('sf-con').value=s.contact;document.getElementById('sf-em').value=s.email;
-  document.getElementById('sf-fee').value=s.fee;document.getElementById('sf-stat').value=s.status;document.getElementById('sf-bld').value=s.blood;
-  document.getElementById('sf-addr').value=s.addr||'';document.getElementById('sf-id').value=s.id;
-  document.getElementById('mod-student').classList.add('open');
-}
-function delStu(id){if(!confirm('Delete student?'))return;DB.students=DB.students.filter(s=>s.id!==id);_save();renderStu();renderDash();toast('Student deleted');}
-function saveStu(){
-  const fn=document.getElementById('sf-fn').value.trim(),ln=document.getElementById('sf-ln').value.trim(),roll=document.getElementById('sf-roll').value.trim();
-  if(!fn||!ln||!roll){toast('Fill required fields','e');return;}
-  const eid=document.getElementById('sf-id').value;
-  const d={fname:fn,lname:ln,roll,dob:document.getElementById('sf-dob').value,gender:document.getElementById('sf-gen').value,classId:document.getElementById('sf-cls').value,parent:document.getElementById('sf-par').value,contact:document.getElementById('sf-con').value,email:document.getElementById('sf-em').value,fee:parseFloat(document.getElementById('sf-fee').value)||0,status:document.getElementById('sf-stat').value,blood:document.getElementById('sf-bld').value,addr:document.getElementById('sf-addr').value};
-  if(eid){const i=DB.students.findIndex(s=>s.id===eid);d.paid=DB.students[i].paid;DB.students[i]={...DB.students[i],...d};toast('Student updated');}
-  else{d.id=uid();d.paid=0;DB.students.push(d);toast('Student added');}
-  _save();closeMod('mod-student');renderStu();renderDash();
-}
-
-// ══ TEACHERS ══
-function renderTch(list){
-  if(!list)list=DB.teachers;
-  const tb=document.getElementById('tch-tbody');
-  if(!list.length){tb.innerHTML=`<tr><td colspan="8"><div class="empty"><i class="ti ti-user-star"></i><p>No teachers</p></div></td></tr>`;return;}
-  tb.innerHTML=list.map((t,i)=>`<tr>
-    <td><div class="fc">${avHTML(t.fname+' '+t.lname,i+2)}<div><div style="font-weight:500">${t.fname} ${t.lname}</div><div style="font-size:10px;color:var(--w40)">${t.email}</div></div></div></td>
-    <td style="color:var(--gold);font-family:'Syne',sans-serif;font-weight:600">${t.empid}</td>
-    <td>${t.dept}</td>
-    <td><div style="display:flex;flex-wrap:wrap;gap:3px">${(Array.isArray(t.subjects)?t.subjects:[t.subjects]).map(s=>`<span class="badge bp" style="font-size:9.5px">${s}</span>`).join('')}</div></td>
-    <td style="font-size:11.5px">${t.qual}</td>
-    <td style="color:var(--green);font-weight:500">$${(t.salary||0).toLocaleString()}</td>
-    <td><span class="badge ${t.status==='Active'?'bg':t.status==='On Leave'?'bo':'br'}">${t.status}</span></td>
-    <td><div style="display:flex;gap:4px">
-      <button class="btn btn-g btn-sm" onclick="editTch('${t.id}')"><i class="ti ti-edit"></i></button>
-      <button class="btn btn-d btn-sm" onclick="delTch('${t.id}')"><i class="ti ti-trash"></i></button>
-    </div></td>
-  </tr>`).join('');
-}
-function filterTch(v){renderTch(DB.teachers.filter(t=>`${t.fname} ${t.lname} ${t.empid}`.toLowerCase().includes(v.toLowerCase())));}
-function filterTchDept(v){renderTch(v?DB.teachers.filter(t=>t.dept===v):DB.teachers);}
-function editTch(id){
-  const t=getTch(id);if(!t)return;
-  document.getElementById('tch-mod-t').textContent='Edit Teacher';
-  document.getElementById('tf-fn').value=t.fname;document.getElementById('tf-ln').value=t.lname;document.getElementById('tf-eid').value=t.empid;
-  document.getElementById('tf-dept').value=t.dept;document.getElementById('tf-qual').value=t.qual||'';document.getElementById('tf-exp').value=t.exp||'';
-  document.getElementById('tf-con').value=t.contact||'';document.getElementById('tf-em').value=t.email||'';document.getElementById('tf-sal').value=t.salary||'';
-  document.getElementById('tf-join').value=t.join||'';document.getElementById('tf-stat').value=t.status;
-  document.getElementById('tf-subs').value=Array.isArray(t.subjects)?t.subjects.join(', '):t.subjects||'';
-  document.getElementById('tf-id').value=t.id;
-  document.getElementById('mod-teacher').classList.add('open');
-}
-function delTch(id){if(!confirm('Delete teacher?'))return;DB.teachers=DB.teachers.filter(t=>t.id!==id);_save();renderTch();toast('Teacher deleted');}
-function saveTch(){
-  const fn=document.getElementById('tf-fn').value.trim(),ln=document.getElementById('tf-ln').value.trim(),eid=document.getElementById('tf-eid').value.trim();
-  if(!fn||!ln||!eid){toast('Fill required fields','e');return;}
-  const id=document.getElementById('tf-id').value;
-  const d={fname:fn,lname:ln,empid:eid,dept:document.getElementById('tf-dept').value,qual:document.getElementById('tf-qual').value,exp:parseInt(document.getElementById('tf-exp').value)||0,contact:document.getElementById('tf-con').value,email:document.getElementById('tf-em').value,salary:parseFloat(document.getElementById('tf-sal').value)||0,join:document.getElementById('tf-join').value,status:document.getElementById('tf-stat').value,subjects:document.getElementById('tf-subs').value.split(',').map(s=>s.trim()).filter(Boolean)};
-  if(id){const i=DB.teachers.findIndex(t=>t.id===id);DB.teachers[i]={...DB.teachers[i],...d};toast('Teacher updated');}
-  else{d.id=uid();DB.teachers.push(d);toast('Teacher added');}
-  _save();closeMod('mod-teacher');renderTch();renderDash();
 }
 
 // ══ CLASSES ══
@@ -296,7 +100,7 @@ function renderCls(){
       </div>
       <div style="font-size:12px;margin-bottom:10px"><div style="color:var(--w40);font-size:10.5px;margin-bottom:3px">CLASS TEACHER</div><div style="font-weight:500">${tch?tch.fname+' '+tch.lname:'Not assigned'}</div></div>
       <div style="margin-bottom:11px"><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--w40);margin-bottom:4px"><span>Enrollment</span><span>${pct}%</span></div><div class="pb"><div class="pf" style="background:${cols[i%cols.length]};width:${pct}%"></div></div></div>
-      <div style="font-size:12px;color:var(--w40)">Annual Fee: <span style="color:var(--green);font-weight:500">$${(c.fee||0).toLocaleString()}</span></div>
+      <div style="font-size:12px;color:var(--w40)">Annual Fee: <span style="color:var(--green);font-weight:500">${(c.fee||0).toLocaleString()}</span></div>
       <div style="display:flex;gap:7px;margin-top:13px">
         <button class="btn btn-g btn-sm" style="flex:1" onclick="editCls('${c.id}')"><i class="ti ti-edit"></i>Edit</button>
         <button class="btn btn-d btn-sm" onclick="delCls('${c.id}')"><i class="ti ti-trash"></i></button>
@@ -333,19 +137,86 @@ function loadSched(classId){
 // ══ ATTENDANCE ══
 function renderAttPage(){
   document.getElementById('att-date').value=_today();
-  const s=document.getElementById('att-cls');s.innerHTML='<option value="">Select Class</option>'+DB.classes.map(c=>`<option value="${c.id}">${c.name}-${c.section}</option>`).join('');
+  const s=document.getElementById('att-cls');
+  s.innerHTML='<option value="">Select Class</option>'+
+    DB.classes.map(c=>`<option value="${c.id}">${c.name}-${c.section}</option>`).join('');
   loadAtt();
 }
-function loadAtt(){
-  const date=document.getElementById('att-date').value;const cls=document.getElementById('att-cls').value;
+
+async function loadAtt(){
+  let date=document.getElementById('att-date').value;
+  const cls=document.getElementById('att-cls').value;
   const tb=document.getElementById('att-tbody');
-  if(!cls){tb.innerHTML=`<tr><td colspan="4"><div class="empty"><i class="ti ti-clipboard-check"></i><p>Select a class to mark attendance</p></div></td></tr>`;return;}
+  
+  if(!date){
+    document.getElementById('att-date').value = _today();
+    date = _today();
+  }
+
+  if(!cls){
+    tb.innerHTML=`<tr><td colspan="4"><div class="empty"><i class="ti ti-clipboard-check"></i><p>Select a class to mark attendance</p></div></td></tr>`;
+    return;
+  }
+  
   const stus=DB.students.filter(s=>s.classId===cls);
-  if(!DB.attendance[date])DB.attendance[date]={};
-  tb.innerHTML=stus.map((s,i)=>{const st=DB.attendance[date][s.id]||'P';return`<tr><td><div class="fc">${avHTML(s.fname+' '+s.lname,i)}<span style="font-weight:500">${s.fname} ${s.lname}</span></div></td><td style="color:var(--gold)">${s.roll}</td><td><div style="display:flex;gap:6px"><div class="ac ap" style="opacity:${st==='P'?1:.35}" onclick="setAtt('${s.id}','P','${date}',this)">P</div><div class="ac aa" style="opacity:${st==='A'?1:.35}" onclick="setAtt('${s.id}','A','${date}',this)">A</div><div class="ac al" style="opacity:${st==='L'?1:.35}" onclick="setAtt('${s.id}','L','${date}',this)">L</div></div></td><td><input type="text" class="fc2" style="max-width:190px;height:29px" placeholder="Remark…"></td></tr>`;}).join('');
+  if(!stus.length){
+    tb.innerHTML=`<tr><td colspan="4"><div class="empty"><i class="ti ti-users"></i><p>No students found for this class</p></div></td></tr>`;
+    return;
+  }
+  
+  const records = await _apiCall(`/attendance?date=${date}&classId=${cls}`);
+  const attMap = {};
+  if(Array.isArray(records)) {
+    records.forEach(r => { attMap[r.studentId] = r; });
+  }
+  
+  tb.innerHTML=stus.map((s,i)=>{
+    const rec = attMap[s._id];
+    const st = rec?.status || 'P';
+    return `<tr data-student="${s._id}">
+      <td><div class="fc">${avHTML(s.fname+' '+s.lname,i)}<span style="font-weight:500">${s.fname} ${s.lname}</span></div></td>
+      <td style="color:var(--gold)">${s.roll}</td>
+      <td><div style="display:flex;gap:6px">
+        <div class="ac ap" style="opacity:${st==='P'?1:.35}" onclick="setAtt('${s._id}','P','${date}',this)">P</div>
+        <div class="ac aa" style="opacity:${st==='A'?1:.35}" onclick="setAtt('${s._id}','A','${date}',this)">A</div>
+        <div class="ac al" style="opacity:${st==='L'?1:.35}" onclick="setAtt('${s._id}','L','${date}',this)">L</div>
+      </div></td>
+      <td><input type="text" class="fc2" style="max-width:190px;height:29px" placeholder="Remark…" value="${rec?.remarks || ''}"></td>
+    </tr>`;
+  }).join('');
 }
-function setAtt(sid,stat,date,el){if(!DB.attendance[date])DB.attendance[date]={};DB.attendance[date][sid]=stat;el.closest('tr').querySelectorAll('.ac').forEach(c=>c.style.opacity='.35');el.style.opacity='1';}
-function saveAtt(){_save();toast('Attendance saved');}
+
+async function setAtt(sid, stat, date, el){
+  const row = el.closest('tr');
+  const remarks = row.querySelector('input[type="text"]').value;
+  const classId = document.getElementById('att-cls').value;
+  
+  const data = {date, classId, studentId: sid, status: stat, remarks};
+  const result = await _apiCall('/attendance', 'POST', data);
+  
+  if(result) {
+    el.closest('tr').querySelectorAll('.ac').forEach(c=>c.style.opacity='.35');
+    el.style.opacity='1';
+  }
+}
+
+async function saveAtt(){
+  toast('Attendance saved');
+  // Data is auto-saved via setAtt API calls
+  // Optional: Save remarks from all rows
+  const rows = document.querySelectorAll('#att-tbody tr');
+  for(const row of rows) {
+    const sid = row.dataset.student;
+    const remarks = row.querySelector('input[type="text"]').value;
+    if(remarks) {
+      const date = document.getElementById('att-date').value;
+      const classId = document.getElementById('att-cls').value;
+      await _apiCall('/attendance', 'POST', {
+        date, classId, studentId: sid, remarks
+      });
+    }
+  }
+}
 
 // ══ GRADES ══
 function renderGrd(){
@@ -365,10 +236,10 @@ function saveGrd(){const sid=document.getElementById('gf-stu').value;const sub=d
 // ══ FINANCE ══
 function renderFin(){
   const tot=DB.students.reduce((s,x)=>s+x.fee,0);const col=DB.students.reduce((s,x)=>s+x.paid,0);
-  document.getElementById('fin-col').textContent='$'+col.toLocaleString();
-  document.getElementById('fin-pen').textContent='$'+(tot-col).toLocaleString();
-  document.getElementById('fin-tot').textContent='$'+tot.toLocaleString();
-  document.getElementById('fin-tbody').innerHTML=DB.students.map((s,i)=>{const c=getCls(s.classId);const bal=s.fee-s.paid;const st=bal===0?'Paid':s.paid===0?'Unpaid':'Partial';return`<tr><td><div class="fc">${avHTML(s.fname+' '+s.lname,i)}<span style="font-weight:500">${s.fname} ${s.lname}</span></div></td><td>${c?c.name+'-'+c.section:'—'}</td><td>$${s.fee.toLocaleString()}</td><td style="color:var(--green)">$${s.paid.toLocaleString()}</td><td style="color:${bal>0?'var(--red)':'var(--green)'}">$${bal.toLocaleString()}</td><td style="font-size:11.5px;color:var(--w40)">Jun 30, 2025</td><td><span class="badge ${st==='Paid'?'bg':st==='Unpaid'?'br':'bo'}">${st}</span></td><td><button class="btn btn-p btn-sm" onclick="qPay('${s.id}')"><i class="ti ti-plus"></i>Pay</button></td></tr>`;}).join('');
+  document.getElementById('fin-col').textContent=col.toLocaleString();
+  document.getElementById('fin-pen').textContent=(tot-col).toLocaleString();
+  document.getElementById('fin-tot').textContent=tot.toLocaleString();
+  document.getElementById('fin-tbody').innerHTML=DB.students.map((s,i)=>{const c=getCls(s.classId);const bal=s.fee-s.paid;const st=bal===0?'Paid':s.paid===0?'Unpaid':'Partial';return`<tr><td><div class="fc">${avHTML(s.fname+' '+s.lname,i)}<span style="font-weight:500">${s.fname} ${s.lname}</span></div></td><td>${c?c.name+'-'+c.section:'—'}</td><td>${s.fee.toLocaleString()}</td><td style="color:var(--green)">${s.paid.toLocaleString()}</td><td style="color:${bal>0?'var(--red)':'var(--green)'}">${bal.toLocaleString()}</td><td style="font-size:11.5px;color:var(--w40)">Jun 30, 2025</td><td><span class="badge ${st==='Paid'?'bg':st==='Unpaid'?'br':'bo'}">${st}</span></td><td><button class="btn btn-p btn-sm" onclick="qPay('${s.id}')"><i class="ti ti-plus"></i>Pay</button></td></tr>`;}).join('');
 }
 function qPay(sid){const sel=document.getElementById('pf-stu');sel.innerHTML='<option value="">Select Student</option>'+DB.students.map(s=>`<option value="${s.id}" ${s.id===sid?'selected':''}>${s.fname} ${s.lname} (${s.roll})</option>`).join('');document.getElementById('pf-date').value=_today();['pf-amt','pf-rec','pf-rem'].forEach(id=>document.getElementById(id).value='');document.getElementById('mod-payment').classList.add('open');}
 function savePay(){const sid=document.getElementById('pf-stu').value;const amt=parseFloat(document.getElementById('pf-amt').value)||0;if(!sid||!amt){toast('Fill required fields','e');return;}const i=DB.students.findIndex(s=>s.id===sid);if(i>-1)DB.students[i].paid=Math.min(DB.students[i].fee,DB.students[i].paid+amt);DB.payments.push({id:uid(),studentId:sid,amount:amt,date:document.getElementById('pf-date').value,method:document.getElementById('pf-mth').value,receipt:document.getElementById('pf-rec').value});_save();closeMod('mod-payment');renderFin();renderDash();toast('Payment recorded');}
@@ -410,33 +281,78 @@ let CUR_LV = 'easy';
 let CUR_QT = 'mcq';
 
 // ── Load a question bank JSON ──
-function loadBank(lv, e){
-  const f=e.target.files[0];if(!f)return;
-  const r=new FileReader();
-  r.onload=ev=>{
-    try{
-      const data=JSON.parse(ev.target.result);
-      if(!data.questions) throw 0;
-      BANKS[lv]=data;
-      _markDZ(lv);
-      toast(`${lv}.json loaded — ${_bankTotal(lv)} questions`);
-      renderEM();
-    } catch{ toast(`Invalid ${lv}.json — check format`,'e'); }
-  };
-  r.readAsText(f); e.target.value='';
+// ── Load class-specific JSON file ──
+function loadClassQuestions(classId){
+  const cls=getCls(classId);
+  if(!cls)return;
+  
+  const fileName=`../${cls.name.replace(/\s/g,'')}-${cls.section}.json`;
+  console.log('Fetching:', fileName);
+  
+  fetch(fileName)
+    .then(r=>{
+      console.log('Fetch response:', r.status, r.ok);
+      if(!r.ok) throw new Error('File not found');
+      return r.json();
+    })
+    .then(data=>{
+      console.log('Data loaded:', data);
+      if(!data.subjects) throw new Error('Invalid structure');
+      // Transform class-specific JSON into BANKS structure
+      BANKS={easy:{},medium:{},hard:{}};
+      
+      // Aggregate questions from all subjects and difficulties
+      const allByLevel={easy:{mcq:[],short:[],long:[]},medium:{mcq:[],short:[],long:[]},hard:{mcq:[],short:[],long:[]}};
+      
+      Object.entries(data.subjects).forEach(([subj,levels])=>{
+        Object.entries(levels).forEach(([level,types])=>{
+          ['mcq','short','long'].forEach(qt=>{
+            if(types[qt]) allByLevel[level][qt].push(...types[qt]);
+          });
+        });
+      });
+      
+      // Create BANKS structure with level as key
+      Object.entries(allByLevel).forEach(([level,types])=>{
+        BANKS[level]={level,questions:types};
+      });
+      
+      console.log('BANKS populated:', BANKS);
+      
+      // Auto-select default questions: 5 MCQs, 3 Short, 2 Long
+      document.getElementById('em-mcq-cnt').value=5;
+      document.getElementById('em-sq-cnt').value=3;
+      document.getElementById('em-lq-cnt').value=2;
+      
+      // Trigger auto-selection immediately
+      console.log('Calling autoSelectQuestions...');
+      autoSelectQuestions();
+      
+      toast(`✓ Loaded questions for ${cls.name}-${cls.section}`);
+    })
+    .catch(err=>{
+      console.error('Error loading JSON:', err);
+      toast(`Using sample questions for ${cls.name}-${cls.section}`,'w');
+      autoLoadSampleAndSelect(classId);
+    });
 }
 
-function _bankTotal(lv){const b=BANKS[lv];if(!b)return 0;return((b.questions.mcq||[]).length+(b.questions.short||[]).length+(b.questions.long||[]).length);}
-
-function _markDZ(lv){
-  const dz=document.getElementById('dz-'+lv);
-  const st=document.getElementById('dz-'+lv+'-st');
-  if(BANKS[lv]){dz.classList.add('loaded');st.style.display='inline-block';}
-  else{dz.classList.remove('loaded');st.style.display='none';}
+// ── Load sample questions and auto-select ──
+function autoLoadSampleAndSelect(classId){
+  loadSampleQuestionsForClass(classId);
+  
+  // Set default counts
+  document.getElementById('em-mcq-cnt').value=5;
+  document.getElementById('em-sq-cnt').value=3;
+  document.getElementById('em-lq-cnt').value=2;
+  
+  // Auto-select immediately
+  console.log('Auto-selecting from sample data...');
+  autoSelectQuestions();
 }
 
-// ── Load built-in sample banks ──
-function loadSampleBanks(){
+// ── Load sample questions for class ──
+function loadSampleQuestionsForClass(classId){
   BANKS.easy={level:'easy',questions:{
     mcq:[
       {id:'e1',subject:'Mathematics',topic:'Arithmetic',question:'What is 12 + 8?',options:['18','20','22','24'],answer:'20',marks:1},
@@ -494,24 +410,145 @@ function loadSampleBanks(){
       {id:'hl2',subject:'Computer Science',topic:'System Design',question:'Design a scalable library management system. Describe its database schema, key modules, and how you would handle concurrent users.',answer:'Entities: Book, Member, Loan. Modules: catalog, lending, returns. Concurrency: transactions, locks, connection pooling.',marks:20,wordLimit:450},
     ]
   }};
-  ['easy','medium','hard'].forEach(_markDZ);
-  toast('✓ Sample question banks loaded for all 3 levels!');
+  toast('✓ Loaded sample questions. Please select a class to load class-specific questions.');
   renderEM();
 }
 
 // ── Render Exam Maker page ──
 function renderEM(){
-  const anyLoaded=Object.values(BANKS).some(b=>b!==null);
-  document.getElementById('em-builder').style.display=anyLoaded?'block':'none';
+  // Always show builder (no longer hidden)
   // Populate class select
   const cs=document.getElementById('em-cls');
   cs.innerHTML='<option value="">Select Class</option>'+DB.classes.map(c=>`<option value="${c.id}">${c.name}-${c.section}</option>`).join('');
+  // Initialize subject select
+  updateSubjectsByClass();
   document.getElementById('em-date').value=_today();
+  
+  const anyLoaded=Object.values(BANKS).some(b=>b!==null);
   if(anyLoaded){
     const first=Object.keys(BANKS).find(k=>BANKS[k]!==null)||'easy';
     switchLv(first);
     updSummary();
   }
+}
+
+// ── Update subjects based on selected class & auto-load questions ──
+function updateSubjectsByClass(){
+  const clsId=document.getElementById('em-cls').value;
+  const subjSelect=document.getElementById('em-subj');
+  let subjects=[];
+  
+  if(clsId){
+    const cls=getCls(clsId);
+    if(cls){
+      subjects=DB.subjects.filter(s=>s.classes&&s.classes.includes(cls.name));
+      // Auto-load questions for this class
+      loadClassQuestions(clsId);
+    }
+  } else {
+    subjects=DB.subjects;
+  }
+  
+  subjSelect.innerHTML='<option value="">All Subjects</option>'+subjects.map(s=>`<option value="${s.name}">${s.name}</option>`).join('');
+  updateChaptersBySubject();
+}
+
+// ── Update chapters based on selected subject ──
+function updateChaptersBySubject(){
+  const subjVal=document.getElementById('em-subj').value;
+  const chapSelect=document.getElementById('em-chap');
+  
+  let chapters=new Set();
+  
+  if(subjVal && BANKS){
+    // Extract all unique chapters from the selected subject
+    Object.values(BANKS).forEach(bank=>{
+      if(bank && bank.questions){
+        ['mcq','short','long'].forEach(qtype=>{
+          (bank.questions[qtype]||[]).forEach(q=>{
+            if(q.subject===subjVal && q.chapter){
+              chapters.add(q.chapter);
+            }
+          });
+        });
+      }
+    });
+  }
+  
+  // Sort chapters and populate select
+  const sortedChapters=Array.from(chapters).sort();
+  chapSelect.innerHTML=sortedChapters.map(ch=>`<option value="${ch}">${ch}</option>`).join('');
+  
+  // If there are chapters, select all by default
+  if(sortedChapters.length>0){
+    Array.from(chapSelect.options).forEach(opt=>{
+      if(opt.value) opt.selected=true;
+    });
+  }
+}
+
+// ── Auto-select questions based on counts ──
+function autoSelectQuestions(){
+  const clsId=document.getElementById('em-cls').value;
+  const subjVal=document.getElementById('em-subj').value;
+  const mcqNeeded=parseInt(document.getElementById('em-mcq-cnt').value)||0;
+  const sqNeeded=parseInt(document.getElementById('em-sq-cnt').value)||0;
+  const lqNeeded=parseInt(document.getElementById('em-lq-cnt').value)||0;
+  
+  if(!mcqNeeded && !sqNeeded && !lqNeeded){toast('Enter number of questions needed','e');return;}
+  if(!clsId){toast('Select a class first','e');return;}
+  
+  // Get selected chapters
+  const chapSelect=document.getElementById('em-chap');
+  const selectedChapters=Array.from(chapSelect.options).filter(opt=>opt.selected).map(opt=>opt.value);
+  
+  // Clear previous selections
+  SELECTED={};
+  
+  // Get all questions that match subject and chapter filters
+  const matchingQuestions={mcq:[],short:[],long:[]};
+  Object.values(BANKS).forEach(bank=>{
+    if(!bank)return;
+    ['mcq','short','long'].forEach(qtype=>{
+      (bank.questions[qtype]||[]).forEach(q=>{
+        const matchesSubject=!subjVal||q.subject===subjVal;
+        const matchesChapter=selectedChapters.length===0||selectedChapters.includes(q.chapter);
+        
+        if(matchesSubject && matchesChapter){
+          matchingQuestions[qtype].push({...q,qtype,level:bank.level});
+        }
+      });
+    });
+  });
+  
+  // Shuffle and select required questions
+  const shuffle=arr=>{for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;};
+  
+  let selected=[];
+  if(mcqNeeded>0){
+    const toSelect=shuffle([...matchingQuestions.mcq]).slice(0,mcqNeeded);
+    toSelect.forEach(q=>SELECTED[q.id]=q.marks);
+    selected.push(`${toSelect.length} MCQs`);
+  }
+  if(sqNeeded>0){
+    const toSelect=shuffle([...matchingQuestions.short]).slice(0,sqNeeded);
+    toSelect.forEach(q=>SELECTED[q.id]=q.marks);
+    selected.push(`${toSelect.length} Short Questions`);
+  }
+  if(lqNeeded>0){
+    const toSelect=shuffle([...matchingQuestions.long]).slice(0,lqNeeded);
+    toSelect.forEach(q=>SELECTED[q.id]=q.marks);
+    selected.push(`${toSelect.length} Long Questions`);
+  }
+  
+  updSummary();
+  switchLv('easy');
+  toast(`✓ Auto-selected: ${selected.join(', ')}`);
+}
+
+// ── Update when counts change ──
+function updateAutoSelection(){
+  // This is called when user changes counts, placeholder for future features
 }
 
 function switchLv(lv){
@@ -664,7 +701,7 @@ function closeMod(id){document.getElementById(id).classList.remove('open');}
 document.querySelectorAll('.mo').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
 
 function _popCls(sel){const s=document.getElementById(sel);s.innerHTML='<option value="">Select Class</option>'+DB.classes.map(c=>`<option value="${c.id}">${c.name}-${c.section}</option>`).join('');}
-function _popTch(sel){const s=document.getElementById(sel);s.innerHTML='<option value="">Select Teacher</option>'+DB.teachers.map(t=>`<option value="${t.id}">${t.fname} ${t.lname}</option>`).join('');}
+function _popTch(sel){const s=document.getElementById(sel);s.innerHTML='<option value="">Select Teacher</option>'+DB.teachers.map(t=>`<option value="${t._id}">${t.fname} ${t.lname}</option>`).join('');}
 
 // ══ RETURN BOOK ══
 function returnBook(id){const i=DB.library.findIndex(b=>b.id===id);if(i>-1&&DB.library[i].available<DB.library[i].copies){DB.library[i].available++;_save();renderLib();toast('Book returned');}else toast('All copies already in','e');}
@@ -702,9 +739,9 @@ function viewStu(id){
     </div>
     <div style="background:var(--navy3);border-radius:9px;padding:13px">
       <div style="font-size:9.5px;color:var(--w40);letter-spacing:1px;margin-bottom:8px">FEE STATUS</div>
-      <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--green)">$${s.paid.toLocaleString()}</div>
-      <div style="font-size:11.5px;color:var(--w40)">Paid of $${s.fee.toLocaleString()}</div>
-      ${bal>0?`<div style="font-size:12px;color:var(--red);margin-top:5px">Balance due: $${bal.toLocaleString()}</div>`:`<div style="font-size:12px;color:var(--green);margin-top:5px">✓ Fully paid</div>`}
+      <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--green)">${s.paid.toLocaleString()}</div>
+      <div style="font-size:11.5px;color:var(--w40)">Paid of ${s.fee.toLocaleString()}</div>
+      ${bal>0?`<div style="font-size:12px;color:var(--red);margin-top:5px">Balance due: ${bal.toLocaleString()}</div>`:`<div style="font-size:12px;color:var(--green);margin-top:5px">✓ Fully paid</div>`}
       <div class="pb" style="margin-top:9px"><div class="pf" style="background:var(--green);width:${pct}%"></div></div>
     </div>
   </div>
@@ -731,7 +768,5 @@ function _initUI(){
   document.getElementById('ann-cnt').textContent = DB.announcements.length;
 }
 
-// ══ BOOT ══
-_load();
-renderDash();
-_initUI();
+// ══ BOOT handled in app.js ─ ensure app.js is loaded after main.js
+// This prevents duplicate startup paths and lets bootApp await data loading.

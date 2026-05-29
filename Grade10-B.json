@@ -1,0 +1,352 @@
+{
+  "class": "Grade 10-B",
+  "subjects": {
+    "Physics": {
+      "easy": {
+        "mcq": [
+          {
+            "id": "g10b-p-e-mcq-1",
+            "subject": "Physics",
+            "topic": "Kinematics",
+            "question": "What is the SI unit of acceleration?",
+            "options": [
+              "m/s",
+              "km/h",
+              "m/s²",
+              "m²/s"
+            ],
+            "answer": "m/s²",
+            "marks": 1,
+            "chapter": "Ch 1: Motion & Forces"
+          },
+          {
+            "id": "g10b-p-e-mcq-2",
+            "subject": "Physics",
+            "topic": "Forces",
+            "question": "What is the SI unit of force?",
+            "options": [
+              "Joule",
+              "Newton",
+              "Pascal",
+              "Watt"
+            ],
+            "answer": "Newton",
+            "marks": 1,
+            "chapter": "Ch 1: Motion & Forces"
+          },
+          {
+            "id": "g10b-p-e-mcq-3",
+            "subject": "Physics",
+            "topic": "Pressure",
+            "question": "Pressure is defined as?",
+            "options": [
+              "Force",
+              "Force/Area",
+              "Mass × Acceleration",
+              "Energy/Distance"
+            ],
+            "answer": "Force/Area",
+            "marks": 1,
+            "chapter": "Ch 2: Energy & Work"
+          },
+          {
+            "id": "g10b-p-e-mcq-4",
+            "subject": "Physics",
+            "topic": "Sound",
+            "question": "The speed of sound in air at room temperature is approximately?",
+            "options": [
+              "100 m/s",
+              "200 m/s",
+              "340 m/s",
+              "500 m/s"
+            ],
+            "answer": "340 m/s",
+            "marks": 1,
+            "chapter": "Ch: Sound"
+          },
+          {
+            "id": "g10b-p-e-mcq-5",
+            "subject": "Physics",
+            "topic": "Density",
+            "question": "What is the SI unit of density?",
+            "options": [
+              "kg/m",
+              "kg/m²",
+              "kg/m³",
+              "kg/s"
+            ],
+            "answer": "kg/m³",
+            "marks": 1,
+            "chapter": "Ch: Density"
+          }
+        ],
+        "short": [
+          {
+            "id": "g10b-p-e-sq-1",
+            "subject": "Physics",
+            "topic": "Gravity",
+            "question": "Calculate the weight of a 50 kg object on Earth. (g = 10 m/s²)",
+            "answer": "Weight = mass × g = 50 × 10 = 500 N",
+            "marks": 2,
+            "wordLimit": 40,
+            "chapter": "Ch: Gravity"
+          },
+          {
+            "id": "g10b-p-e-sq-2",
+            "subject": "Physics",
+            "topic": "Buoyancy",
+            "question": "State Archimedes' Principle.",
+            "answer": "When an object is immersed in a fluid, it experiences an upward force equal to the weight of displaced fluid.",
+            "marks": 2,
+            "wordLimit": 50,
+            "chapter": "Ch: Buoyancy"
+          }
+        ],
+        "long": [
+          {
+            "id": "g10b-p-e-lq-1",
+            "subject": "Physics",
+            "topic": "Work and Energy",
+            "question": "Explain the conservation of energy with a practical example.",
+            "answer": "Energy cannot be created or destroyed, only transformed. Example: Pendulum converts between kinetic and potential energy.",
+            "marks": 5,
+            "wordLimit": 120,
+            "chapter": "Ch: Work and Energy"
+          }
+        ]
+      },
+      "medium": {
+        "mcq": [
+          {
+            "id": "g10b-p-m-mcq-1",
+            "subject": "Physics",
+            "topic": "Electricity",
+            "question": "What is Ohm's Law?",
+            "options": [
+              "V = IR",
+              "V = I/R",
+              "I = VR",
+              "R = V/I"
+            ],
+            "answer": "V = IR",
+            "marks": 1,
+            "chapter": "Ch: Electricity"
+          },
+          {
+            "id": "g10b-p-m-mcq-2",
+            "subject": "Physics",
+            "topic": "Magnetism",
+            "question": "What is the direction of magnetic force on a current-carrying conductor?",
+            "options": [
+              "Right-hand rule",
+              "Left-hand rule",
+              "Fleming's left-hand rule",
+              "Both B and C"
+            ],
+            "answer": "Fleming's left-hand rule",
+            "marks": 1,
+            "chapter": "Ch: Magnetism"
+          }
+        ],
+        "short": [
+          {
+            "id": "g10b-p-m-sq-1",
+            "subject": "Physics",
+            "topic": "Current",
+            "question": "Calculate resistance if voltage = 20V and current = 4A.",
+            "answer": "R = V/I = 20/4 = 5 Ω",
+            "marks": 3,
+            "wordLimit": 40,
+            "chapter": "Ch: Current"
+          }
+        ],
+        "long": [
+          {
+            "id": "g10b-p-m-lq-1",
+            "subject": "Physics",
+            "topic": "Electromagnetic Induction",
+            "question": "Explain Faraday's Law of electromagnetic induction with applications.",
+            "answer": "Changing magnetic flux induces EMF. Applications: generators, transformers, inductors.",
+            "marks": 6,
+            "wordLimit": 140,
+            "chapter": "Ch: Electromagnetic Induction"
+          }
+        ]
+      },
+      "hard": {
+        "mcq": [
+          {
+            "id": "g10b-p-h-mcq-1",
+            "subject": "Physics",
+            "topic": "Relativity",
+            "question": "According to special relativity, what happens to time as velocity increases?",
+            "options": [
+              "Speeds up",
+              "Slows down",
+              "Remains constant",
+              "Becomes zero"
+            ],
+            "answer": "Slows down",
+            "marks": 2,
+            "chapter": "Ch 6: Modern Physics"
+          }
+        ],
+        "short": [
+          {
+            "id": "g10b-p-h-sq-1",
+            "subject": "Physics",
+            "topic": "Atomic Physics",
+            "question": "What is the significance of Planck's constant?",
+            "answer": "It relates energy of photons to frequency: E = hf. Fundamental constant in quantum mechanics.",
+            "marks": 4,
+            "wordLimit": 70,
+            "chapter": "Ch: Atomic Physics"
+          }
+        ],
+        "long": [
+          {
+            "id": "g10b-p-h-lq-1",
+            "subject": "Physics",
+            "topic": "Nuclear Physics",
+            "question": "Explain radioactivity, decay modes, and applications in medicine and power generation.",
+            "answer": "Radioactivity: spontaneous emission of particles. Modes: alpha, beta, gamma. Applications: PET scans, nuclear power.",
+            "marks": 8,
+            "wordLimit": 180,
+            "chapter": "Ch: Nuclear Physics"
+          }
+        ]
+      }
+    },
+    "English": {
+      "easy": {
+        "mcq": [
+          {
+            "id": "g10b-e-e-mcq-1",
+            "subject": "English",
+            "topic": "Vocabulary",
+            "question": "What does 'ephemeral' mean?",
+            "options": [
+              "Permanent",
+              "Temporary",
+              "Eternal",
+              "Ancient"
+            ],
+            "answer": "Temporary",
+            "marks": 1,
+            "chapter": "Ch: Vocabulary"
+          }
+        ],
+        "short": [
+          {
+            "id": "g10b-e-e-sq-1",
+            "subject": "English",
+            "topic": "Writing",
+            "question": "Write a persuasive paragraph about why sports are important.",
+            "answer": "Paragraph should include thesis, evidence, and persuasive language.",
+            "marks": 3,
+            "wordLimit": 80,
+            "chapter": "Ch 1: Grammar & Writing"
+          }
+        ],
+        "long": [
+          {
+            "id": "g10b-e-e-lq-1",
+            "subject": "English",
+            "topic": "Narration",
+            "question": "Write a narrative story about an unexpected encounter (200-250 words).",
+            "answer": "Story should have clear beginning, middle, end with vivid descriptions and dialogue.",
+            "marks": 5,
+            "wordLimit": 250,
+            "chapter": "Ch: Narration"
+          }
+        ]
+      },
+      "medium": {
+        "mcq": [
+          {
+            "id": "g10b-e-m-mcq-1",
+            "subject": "English",
+            "topic": "Literature",
+            "question": "Who wrote 'Pride and Prejudice'?",
+            "options": [
+              "Jane Austen",
+              "Emily Brontë",
+              "Charlotte Brontë",
+              "George Eliot"
+            ],
+            "answer": "Jane Austen",
+            "marks": 1,
+            "chapter": "Ch 2: Literature"
+          }
+        ],
+        "short": [
+          {
+            "id": "g10b-e-m-sq-1",
+            "subject": "English",
+            "topic": "Analysis",
+            "question": "Analyze the role of the setting in the novel you studied.",
+            "answer": "Analysis should show how setting influences plot, character development, and themes.",
+            "marks": 3,
+            "wordLimit": 80,
+            "chapter": "Ch 2: Literature"
+          }
+        ],
+        "long": [
+          {
+            "id": "g10b-e-m-lq-1",
+            "subject": "English",
+            "topic": "Essay",
+            "question": "Write an informative essay on 'Climate Change and Its Impact' (250-300 words).",
+            "answer": "Essay should present factual information with examples and explain causes and effects clearly.",
+            "marks": 7,
+            "wordLimit": 300,
+            "chapter": "Ch 3: Essay Writing"
+          }
+        ]
+      },
+      "hard": {
+        "mcq": [
+          {
+            "id": "g10b-e-h-mcq-1",
+            "subject": "English",
+            "topic": "Figurative Language",
+            "question": "What does 'The world is a stage' represent?",
+            "options": [
+              "Simile",
+              "Metaphor",
+              "Personification",
+              "Hyperbole"
+            ],
+            "answer": "Metaphor",
+            "marks": 2,
+            "chapter": "Ch: Figurative Language"
+          }
+        ],
+        "short": [
+          {
+            "id": "g10b-e-h-sq-1",
+            "subject": "English",
+            "topic": "Rhetoric",
+            "question": "Identify and explain three rhetorical devices in a given passage.",
+            "answer": "Should identify metaphor, simile, alliteration, or other devices with clear explanation of their effect.",
+            "marks": 4,
+            "wordLimit": 100,
+            "chapter": "Ch: Rhetoric"
+          }
+        ],
+        "long": [
+          {
+            "id": "g10b-e-h-lq-1",
+            "subject": "English",
+            "topic": "Literary Criticism",
+            "question": "Critically analyze the protagonist's character development throughout the novel (300+ words).",
+            "answer": "Analysis should trace changes in character, identify turning points, and explain their significance.",
+            "marks": 8,
+            "wordLimit": 350,
+            "chapter": "Ch 4: Literary Criticism"
+          }
+        ]
+      }
+    }
+  }
+}
