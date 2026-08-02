@@ -1,0 +1,3005 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EduMgmt — School Management System</title>
+    <link rel="icon" type="image/png" href="../images/logo/website-logo.png" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+  </head>
+  <body>
+    <!-- ══ SIDEBAR ══ -->
+    <aside class="sb">
+      <div class="sb-logo">
+        <div class="logo-box"><i class="ti ti-school"></i></div>
+        <div class="logo-name">
+          EduMgmt<span>School Management System</span>
+        </div>
+      </div>
+
+      <div class="sb-sec">Main</div>
+      <div class="ni on" onclick="nav('dashboard', this)">
+        <i class="ti ti-layout-dashboard"></i>Dashboard
+      </div>
+
+      <div class="sb-sec">Academic</div>
+      <div class="ni" onclick="nav('students', this)">
+        <i class="ti ti-users"></i>Students
+      </div>
+      <div class="ni" onclick="nav('teachers', this)">
+        <i class="ti ti-user-star"></i>Teachers
+      </div>
+      <div class="ni" onclick="nav('classes', this)">
+        <i class="ti ti-building-community"></i>Classes & Sections
+      </div>
+      <div class="ni" onclick="nav('subjects', this)">
+        <i class="ti ti-book"></i>Subjects
+      </div>
+      <div class="ni" onclick="nav('schedule', this)">
+        <i class="ti ti-calendar-event"></i>Schedule
+      </div>
+
+      <div class="sb-sec">Records</div>
+      <div class="ni" onclick="nav('attendance', this)">
+        <i class="ti ti-clipboard-check"></i>Attendance
+      </div>
+      <div class="ni" onclick="nav('grades', this)">
+        <i class="ti ti-award"></i>Grades & Results
+      </div>
+      <div class="ni" onclick="nav('tasks', this)">
+        <i class="ti ti-clipboard-list"></i>Tasks & Assignments
+      </div>
+      <div class="ni" onclick="nav('finance', this)">
+        <i class="ti ti-cash"></i>Finance & Fees
+      </div>
+
+      <div class="sb-sec">Exam</div>
+      <div class="ni" onclick="nav('exammaker', this)">
+        <i class="ti ti-file-certificate"></i>Exam Maker<span
+          class="nbadge nb-grad"
+          >NEW</span
+        >
+      </div>
+
+      <div class="sb-sec">Admin</div>
+      <div class="ni" onclick="nav('announce', this)">
+        <i class="ti ti-speakerphone"></i>Announcements<span
+          class="nbadge nb-red"
+          id="ann-cnt"
+          >0</span
+        >
+      </div>
+      <div class="ni" onclick="nav('library', this)">
+        <i class="ti ti-library"></i>Library
+      </div>
+      <div class="ni" onclick="nav('hostel', this)">
+        <i class="ti ti-home-2"></i>Hostel Management
+      </div>
+      <div class="ni" onclick="nav('settings', this)">
+        <i class="ti ti-settings"></i>Settings
+      </div>
+
+      <div class="sb-foot">
+        <div class="sb-btns">
+          <div class="sb-btn-label" onclick="exportAll()">
+            <i class="ti ti-download"></i>Export DB
+          </div>
+          <label class="sb-btn-label"
+            ><i class="ti ti-upload"></i>Import DB<input
+              type="file"
+              style="display: none"
+              accept=".json"
+              onchange="importAll(event)"
+          /></label>
+        </div>
+        <div class="ucard">
+          <div class="uav">AD</div>
+          <div>
+            <div style="font-size: 12.5px; font-weight: 500">Administrator</div>
+            <div style="font-size: 10px; color: var(--w40)">System Admin</div>
+          </div>
+          <i
+            class="ti ti-chevron-right"
+            style="margin-left: auto; color: var(--w40); font-size: 12px"
+          ></i>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ══ MAIN ══ -->
+    <main class="main">
+      <div class="topbar">
+        <button class="mob-nav-btn" onclick="toggleMobNav()" aria-label="Menu">
+          <i class="ti ti-menu-2"></i>
+        </button>
+        <div class="tb-title" id="ptitle">
+          Dashboard<span id="psub">Welcome back, Administrator</span>
+        </div>
+        <div class="sbox">
+          <i class="ti ti-search"></i
+          ><input type="text" placeholder="Search students, teachers…" />
+        </div>
+        <div class="tb-acts">
+          <div class="nw">
+            <button class="ib" onclick="nav('announce', null)">
+              <i class="ti ti-bell"></i>
+            </button>
+            <div class="ndot"></div>
+          </div>
+          <button class="json-pill" onclick="exportAll()">
+            <i class="ti ti-database-export" style="font-size: 12px"></i>Save
+            JSON
+          </button>
+        </div>
+      </div>
+
+      <!-- ══ AUTH / LOGIN ══ -->
+      <div class="page" id="p-auth">
+        <div class="auth-shell">
+          <div class="auth-card">
+            <div class="auth-brand">
+              <div
+                class="logo-box"
+                style="
+                  background: linear-gradient(135deg, var(--gold), #c8900a);
+                "
+              >
+                <i class="ti ti-school" style="color: var(--navy)"></i>
+              </div>
+              <div>
+                <div class="auth-title">EduMgmt</div>
+                <div class="auth-sub">
+                  Secure access to the school management portal
+                </div>
+              </div>
+            </div>
+            <div class="auth-tabs">
+              <button
+                class="auth-tab"
+                id="auth-tab-create"
+                type="button"
+                onclick="switchAuthTab('create')"
+              >
+                Create School
+              </button>
+              <button
+                class="auth-tab active"
+                id="auth-tab-login"
+                type="button"
+                onclick="switchAuthTab('login')"
+              >
+                Login
+              </button>
+              <button
+                class="auth-tab"
+                id="auth-tab-register"
+                type="button"
+                onclick="switchAuthTab('register')"
+              >
+                Register
+              </button>
+            </div>
+            <div class="auth-body">
+              <form
+                id="auth-create-form"
+                class="auth-form hidden"
+                onsubmit="submitCreateSchool(event)"
+              >
+                <div class="fi full">
+                  <label class="fl">School Name</label
+                  ><input
+                    class="fc2"
+                    type="text"
+                    id="create-name"
+                    placeholder="e.g., St. Mary's School"
+                    required
+                  />
+                </div>
+                <div class="fi full">
+                  <label class="fl">School Code</label
+                  ><input
+                    class="fc2"
+                    type="text"
+                    id="create-code"
+                    placeholder="e.g., SM-001"
+                    required
+                  />
+                </div>
+                <div class="mf">
+                  <button class="btn btn-p" type="submit">Create School</button>
+                </div>
+                <div
+                  style="
+                    font-size: 12px;
+                    color: var(--w60);
+                    margin-top: 12px;
+                    text-align: center;
+                  "
+                >
+                  After creating school, you'll register as the first admin
+                </div>
+              </form>
+              <form
+                id="auth-login-form"
+                class="auth-form"
+                onsubmit="submitLogin(event)"
+              >
+                <div class="fi full">
+                  <label class="fl">School ID</label
+                  ><input
+                    class="fc2"
+                    type="text"
+                    id="login-schoolId"
+                    placeholder="School ID"
+                    required
+                  />
+                </div>
+                <div class="fi full">
+                  <label class="fl">Email</label
+                  ><input
+                    class="fc2"
+                    type="email"
+                    id="login-email"
+                    placeholder="name@example.com"
+                    required
+                  />
+                </div>
+                <div class="fi full">
+                  <label class="fl">Password</label
+                  ><input
+                    class="fc2"
+                    type="password"
+                    id="login-password"
+                    placeholder="8+ characters"
+                    required
+                    minlength="8"
+                  />
+                </div>
+                <div class="mf">
+                  <button class="btn btn-p" type="submit">Sign in</button>
+                </div>
+              </form>
+              <form
+                id="auth-register-form"
+                class="auth-form hidden"
+                onsubmit="submitRegister(event)"
+              >
+                <div class="fi full">
+                  <label class="fl">School ID</label
+                  ><input
+                    class="fc2"
+                    type="text"
+                    id="register-schoolId"
+                    placeholder="School ID"
+                    required
+                  />
+                </div>
+                <div class="fi full">
+                  <label class="fl">Full name</label
+                  ><input
+                    class="fc2"
+                    type="text"
+                    id="register-name"
+                    placeholder="Jane Doe"
+                    required
+                  />
+                </div>
+                <div class="fi full">
+                  <label class="fl">Email</label
+                  ><input
+                    class="fc2"
+                    type="email"
+                    id="register-email"
+                    placeholder="name@example.com"
+                    required
+                  />
+                </div>
+                <div class="fi full">
+                  <label class="fl">Password</label
+                  ><input
+                    class="fc2"
+                    type="password"
+                    id="register-password"
+                    placeholder="8+ characters"
+                    required
+                    minlength="8"
+                  />
+                </div>
+                <div class="fi full">
+                  <label class="fl">Role</label
+                  ><select class="fc2" id="register-role">
+                    <option value="student">Student</option>
+                    <option value="teacher">Teacher</option>
+                    <option value="parent">Parent</option>
+                  </select>
+                </div>
+                <div class="mf">
+                  <button class="btn btn-p" type="submit">
+                    Create account
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ DASHBOARD ══ -->
+      <div class="page on" id="p-dashboard">
+        <div class="sgrid">
+          <div class="sc">
+            <div class="sc-trend tup">↑ 12%</div>
+            <div class="sc-ico i-blue"><i class="ti ti-users"></i></div>
+            <div class="sc-val" id="st-stu">0</div>
+            <div class="sc-lbl">Total Students</div>
+          </div>
+          <div class="sc">
+            <div class="sc-trend tup">↑ 5%</div>
+            <div class="sc-ico i-gold"><i class="ti ti-user-star"></i></div>
+            <div class="sc-val" id="st-tch">0</div>
+            <div class="sc-lbl">Total Teachers</div>
+          </div>
+          <div class="sc">
+            <div class="sc-trend tup">↑ 2</div>
+            <div class="sc-ico i-purple">
+              <i class="ti ti-building-community"></i>
+            </div>
+            <div class="sc-val" id="st-cls">0</div>
+            <div class="sc-lbl">Active Classes</div>
+          </div>
+          <div class="sc">
+            <div class="sc-trend tup">↑ 8%</div>
+            <div class="sc-ico i-green"><i class="ti ti-cash"></i></div>
+            <div class="sc-val" id="st-fee">0</div>
+            <div class="sc-lbl">Fees Collected</div>
+          </div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div class="ch">
+              <div class="ct">Recent Students</div>
+              <button class="ca" onclick="nav('students', null)">
+                View all →
+              </button>
+            </div>
+            <table class="dt">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Class</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dash-stu"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="ch">
+              <div class="ct">Announcements</div>
+              <button class="ca" onclick="nav('announce', null)">
+                View all →
+              </button>
+            </div>
+            <div id="dash-ann"></div>
+          </div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div class="ch"><div class="ct">Fee Collection — Monthly</div></div>
+            <div
+              style="
+                display: flex;
+                align-items: flex-end;
+                gap: 5px;
+                height: 68px;
+                margin-bottom: 5px;
+              "
+              id="feechart"
+            ></div>
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                font-size: 9px;
+                color: var(--w40);
+              "
+            >
+              JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC
+            </div>
+          </div>
+          <div class="card">
+            <div class="ch"><div class="ct">Today's Attendance</div></div>
+            <div
+              style="
+                display: flex;
+                justify-content: space-around;
+                padding: 14px 0;
+              "
+            >
+              <div style="text-align: center">
+                <div
+                  style="
+                    font-family: &quot;Syne&quot;, sans-serif;
+                    font-size: 32px;
+                    font-weight: 800;
+                    color: var(--green);
+                  "
+                  id="att-p"
+                >
+                  0
+                </div>
+                <div
+                  style="font-size: 11px; color: var(--w40); margin-top: 3px"
+                >
+                  Present
+                </div>
+              </div>
+              <div style="text-align: center">
+                <div
+                  style="
+                    font-family: &quot;Syne&quot;, sans-serif;
+                    font-size: 32px;
+                    font-weight: 800;
+                    color: var(--red);
+                  "
+                  id="att-a"
+                >
+                  0
+                </div>
+                <div
+                  style="font-size: 11px; color: var(--w40); margin-top: 3px"
+                >
+                  Absent
+                </div>
+              </div>
+              <div style="text-align: center">
+                <div
+                  style="
+                    font-family: &quot;Syne&quot;, sans-serif;
+                    font-size: 32px;
+                    font-weight: 800;
+                    color: var(--gold);
+                  "
+                  id="att-r"
+                >
+                  0%
+                </div>
+                <div
+                  style="font-size: 11px; color: var(--w40); margin-top: 3px"
+                >
+                  Rate
+                </div>
+              </div>
+            </div>
+            <div class="pb">
+              <div
+                class="pf"
+                id="att-bar"
+                style="background: var(--green); width: 0%"
+              ></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ STUDENTS ══ -->
+      <div class="page" id="p-students">
+        <div class="sh">
+          <div class="st">All Students</div>
+          <div style="display: flex; gap: 7px">
+            <button
+              class="btn btn-g btn-sm"
+              onclick="exportSection('students')"
+            >
+              <i class="ti ti-download"></i>Export JSON</button
+            ><label class="btn btn-g btn-sm" style="cursor: pointer"
+              ><i class="ti ti-upload"></i>Import JSON<input
+                type="file"
+                accept=".json"
+                style="display: none"
+                onchange="importSection('students', event)" /></label
+            ><button class="btn btn-y btn-sm" onclick="openPromoteClassModal()">
+              <i class="ti ti-arrow-up-right"></i>Promote Class</button
+            ><button class="btn btn-p" onclick="openStudentModal()">
+              <i class="ti ti-plus"></i>Add Student
+            </button>
+          </div>
+        </div>
+        <div class="fr">
+          <div class="fs">
+            <i class="ti ti-search"></i
+            ><input
+              type="text"
+              placeholder="Search name, roll…"
+              oninput="filterStu(this.value)"
+              id="stu-search"
+            />
+          </div>
+          <select
+            class="fsel"
+            onchange="filterStuCls(this.value)"
+            id="stu-cls-flt"
+          >
+            <option value="">All Classes</option>
+          </select>
+          <select
+            class="fsel"
+            onchange="filterStuStat(this.value)"
+            id="stu-stat-flt"
+          >
+            <option value="">All Status</option>
+            <option>Active</option>
+            <option>Inactive</option>
+            <option>Graduated</option>
+          </select>
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 8px;
+              margin-left: 8px;
+            "
+          >
+            <div id="stu-page-info" style="font-size: 12px; color: var(--w50)">
+              Page 1 of 1
+            </div>
+            <button
+              class="btn btn-o btn-sm"
+              onclick="clearStuFilters()"
+              id="stu-clear-btn"
+            >
+              Clear Filters
+            </button>
+          </div>
+        </div>
+        <div class="card" style="padding: 0; overflow: hidden">
+          <table class="dt">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Roll No</th>
+                <th>Class</th>
+                <th>Parent</th>
+                <th>Contact</th>
+                <th>Fees</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="stu-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ STUDENT PROFILE (Dedicated Page) ══ -->
+      <div class="page" id="p-student">
+        <div class="sh">
+          <div class="st">Student Profile</div>
+          <div style="display: flex; gap: 8px">
+            <button class="btn btn-g btn-sm" onclick="nav('students', null)">
+              ← Back to Students
+            </button>
+          </div>
+        </div>
+        <div class="card" id="student-profile-card">
+          <div id="student-profile-content">Loading student profile...</div>
+        </div>
+      </div>
+
+      <!-- ══ STUDENT TIMELINE (Dedicated Page) ══ -->
+      <div class="page" id="p-studentTimeline">
+        <div class="sh">
+          <div class="st">Student Timeline</div>
+          <div style="display: flex; gap: 8px">
+            <button class="btn btn-g btn-sm" onclick="nav('student', null)">
+              ← Back to Profile
+            </button>
+          </div>
+        </div>
+        <div class="card">
+          <div id="student-timeline-content">Loading timeline...</div>
+        </div>
+      </div>
+
+      <!-- ══ STUDENT GRADUATION (Dedicated Page) ══ -->
+      <div class="page" id="p-studentGraduation">
+        <div class="sh">
+          <div class="st">Graduation</div>
+          <div style="display: flex; gap: 8px">
+            <button class="btn btn-g btn-sm" onclick="nav('student', null)">
+              ← Back to Profile
+            </button>
+          </div>
+        </div>
+        <div class="card">
+          <div id="student-graduation-content">
+            Loading graduation details...
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ TEACHER PROFILE (Dedicated Page) ══ -->
+      <div class="page" id="p-teacher">
+        <div class="sh">
+          <div class="st">Teacher Profile</div>
+          <div style="display: flex; gap: 8px">
+            <button class="btn btn-g btn-sm" onclick="nav('teachers', null)">
+              ← Back to Teachers
+            </button>
+          </div>
+        </div>
+        <div class="card" id="teacher-profile-card">
+          <div id="teacher-profile-content">Loading teacher profile...</div>
+        </div>
+      </div>
+
+      <!-- ══ TEACHERS ══ -->
+      <div class="page" id="p-teachers">
+        <div class="sh">
+          <div class="st">Teaching Staff</div>
+          <div style="display: flex; gap: 7px">
+            <button
+              class="btn btn-g btn-sm"
+              onclick="exportSection('teachers')"
+            >
+              <i class="ti ti-download"></i>Export JSON</button
+            ><label class="btn btn-g btn-sm" style="cursor: pointer"
+              ><i class="ti ti-upload"></i>Import JSON<input
+                type="file"
+                accept=".json"
+                style="display: none"
+                onchange="importSection('teachers', event)" /></label
+            ><button class="btn btn-p" onclick="openMod('teacher')">
+              <i class="ti ti-plus"></i>Add Teacher
+            </button>
+          </div>
+        </div>
+        <div class="fr">
+          <div class="fs">
+            <i class="ti ti-search"></i
+            ><input
+              type="text"
+              placeholder="Search teachers…"
+              oninput="filterTch(this.value)"
+            />
+          </div>
+          <select class="fsel" onchange="filterTchDept(this.value)">
+            <option value="">All Departments</option>
+            <option>Science</option>
+            <option>Mathematics</option>
+            <option>English</option>
+            <option>Social Studies</option>
+            <option>Computer Science</option>
+            <option>Arts</option>
+            <option>Physical Education</option>
+          </select>
+        </div>
+        <div class="card" style="padding: 0; overflow: hidden">
+          <table class="dt">
+            <thead>
+              <tr>
+                <th>Teacher</th>
+                <th>Emp ID</th>
+                <th>Department</th>
+                <th>Subjects</th>
+                <th>Qualification</th>
+                <th>Salary</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tch-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ CLASSES ══ -->
+      <div class="page" id="p-classes">
+        <div class="sh">
+          <div class="st">Classes & Sections</div>
+          <button class="btn btn-p" onclick="openMod('class')">
+            <i class="ti ti-plus"></i>Add Class
+          </button>
+        </div>
+        <div
+          id="cls-grid"
+          style="
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 13px;
+          "
+        ></div>
+      </div>
+
+      <!-- ══ SUBJECTS ══ -->
+      <div class="page" id="p-subjects">
+        <div class="sh">
+          <div class="st">Subjects</div>
+          <button class="btn btn-p" onclick="openMod('subject')">
+            <i class="ti ti-plus"></i>Add Subject
+          </button>
+        </div>
+        <div class="card" style="padding: 0; overflow: hidden">
+          <table class="dt">
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Code</th>
+                <th>Department</th>
+                <th>Teacher</th>
+                <th>Classes</th>
+                <th>Credits</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="sub-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ SCHEDULE ══ -->
+      <div class="page" id="p-schedule">
+        <div class="sh">
+          <div class="st">Weekly Schedule</div>
+          <div
+            style="
+              display: flex;
+              gap: 8px;
+              flex-wrap: wrap;
+              align-items: center;
+            "
+          >
+            <select
+              class="fsel"
+              onchange="loadSched(this.value)"
+              id="sched-cls"
+            >
+              <option value="">Select Class</option></select
+            ><button class="btn btn-p btn-sm" onclick="openMod('timetable')">
+              <i class="ti ti-plus"></i>Add Entry
+            </button>
+          </div>
+        </div>
+        <div class="card">
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 76px repeat(5, 1fr);
+              gap: 7px;
+              text-align: center;
+              margin-bottom: 9px;
+            "
+          >
+            <div></div>
+            <div
+              style="font-size: 10.5px; font-weight: 700; color: var(--gold)"
+            >
+              MON
+            </div>
+            <div
+              style="font-size: 10.5px; font-weight: 700; color: var(--gold)"
+            >
+              TUE
+            </div>
+            <div
+              style="font-size: 10.5px; font-weight: 700; color: var(--gold)"
+            >
+              WED
+            </div>
+            <div
+              style="font-size: 10.5px; font-weight: 700; color: var(--gold)"
+            >
+              THU
+            </div>
+            <div
+              style="font-size: 10.5px; font-weight: 700; color: var(--gold)"
+            >
+              FRI
+            </div>
+          </div>
+          <div id="sched-grid"></div>
+        </div>
+      </div>
+
+      <!-- ══ ATTENDANCE ══ -->
+      <div class="page" id="p-attendance">
+        <div class="sh">
+          <div class="st">Attendance</div>
+          <div
+            style="
+              display: flex;
+              gap: 7px;
+              align-items: center;
+              flex-wrap: wrap;
+            "
+          >
+            <input
+              type="date"
+              class="fc2"
+              id="att-date"
+              style="width: 150px; height: 34px"
+              onchange="loadAtt()"
+            /><select
+              class="fsel"
+              id="att-tch"
+              onchange="
+                updateAttClassOptions();
+                loadAtt();
+              "
+            >
+              <option value="">All Teachers</option></select
+            ><select class="fsel" id="att-cls" onchange="loadAtt()">
+              <option value="">Select Class</option></select
+            ><select
+              class="fsel"
+              id="att-template"
+              onchange="selectAttTemplate(this.value)"
+            >
+              <option value="">Load class template</option></select
+            ><button class="btn btn-o btn-sm" onclick="saveAttTemplate()">
+              <i class="ti ti-device-floppy"></i>Template</button
+            ><button class="btn btn-p btn-sm" onclick="saveAtt()">
+              <i class="ti ti-device-floppy"></i>Save
+            </button>
+          </div>
+          <div
+            style="
+              display: flex;
+              gap: 7px;
+              align-items: center;
+              flex-wrap: wrap;
+              margin-top: 8px;
+            "
+          >
+            <input
+              type="date"
+              class="fc2"
+              id="att-report-start"
+              style="width: 150px; height: 34px"
+              title="Report start date"
+            />
+            <input
+              type="date"
+              class="fc2"
+              id="att-report-end"
+              style="width: 150px; height: 34px"
+              title="Report end date"
+            />
+            <button
+              class="btn btn-b btn-sm"
+              onclick="loadClassAttendanceReport()"
+            >
+              <i class="ti ti-file-text"></i>Class Report
+            </button>
+          </div>
+        </div>
+        <div class="card">
+          <div style="display: flex; gap: 13px; margin-bottom: 16px">
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                font-size: 11.5px;
+              "
+            >
+              <div class="ac ap">P</div>
+              Present
+            </div>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                font-size: 11.5px;
+              "
+            >
+              <div class="ac aa">A</div>
+              Absent
+            </div>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                font-size: 11.5px;
+              "
+            >
+              <div class="ac al">L</div>
+              Late
+            </div>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                font-size: 11.5px;
+              "
+            >
+              <div class="ac" style="background:var(--gold-dim);color:var(--gold);width:18px;height:18px">E</div>
+              Excused
+            </div>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                font-size: 11.5px;
+              "
+            >
+              <div class="ac" style="background:var(--orange-dim);color:var(--orange);width:18px;height:18px">H</div>
+              Half Day
+            </div>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                font-size: 11.5px;
+              "
+            >
+              <div class="ac" style="background:var(--blue-dim);color:var(--blue);width:18px;height:18px">O</div>
+              Holiday
+            </div>
+          </div>
+          <table class="dt">
+            <thead>
+              <tr>
+                <th style="width: 140px">Status</th>
+                <th>Student</th>
+                <th>Roll No</th>
+                <th>Reason</th>
+                <th>Remark</th>
+              </tr>
+            </thead>
+            <tbody id="att-tbody"></tbody>
+          </table>
+        </div>
+        <div id="att-report-container"></div>
+      </div>
+
+      <!-- ══ GRADES ══ -->
+      <div class="page" id="p-grades">
+        <div class="sh">
+          <div class="st">Grades & Results</div>
+          <div style="display: flex; gap: 7px">
+            <select class="fsel" id="grd-cls" onchange="loadGrades()">
+              <option value="">Select Class</option></select
+            ><button class="btn btn-p btn-sm" onclick="openMod('grade')">
+              <i class="ti ti-plus"></i>Enter Grades
+            </button>
+          </div>
+        </div>
+        <div class="card" style="padding: 0; overflow: hidden">
+          <table class="dt">
+            <thead id="grd-head">
+              <tr>
+                <th>Student</th>
+                <th>Roll</th>
+              </tr>
+            </thead>
+            <tbody id="grd-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ FINANCE ══ -->
+      <div class="page" id="p-finance">
+        <div class="sh">
+          <div class="st">Finance & Fees</div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <button
+              class="btn btn-g btn-sm"
+              onclick="openOutstandingInvoicesModal()"
+            >
+              <i class="ti ti-file-text"></i>Outstanding Invoices</button
+            ><button
+              class="btn btn-p btn-sm"
+              onclick="openFeeAssignmentsModal()"
+            >
+              <i class="ti ti-list-check"></i>Fee Assignments</button
+            ><button class="btn btn-g btn-sm" onclick="openPaymentsModal()">
+              <i class="ti ti-cash"></i>Payments</button
+            ><button class="btn btn-g btn-sm" onclick="generateDueInvoices()">
+              <i class="ti ti-refresh"></i>Generate Due Invoices</button
+            ><button class="btn btn-y btn-sm" onclick="openExpensesModal()">
+              <i class="ti ti-receipt"></i>Expenses</button
+            ><button class="btn btn-b btn-sm" onclick="openPayrollModal()">
+              <i class="ti ti-wallet"></i>Payroll</button
+            ><button class="btn btn-p btn-sm" onclick="openRefundsModal()">
+              <i class="ti ti-corner-up-left-double"></i>Refunds</button
+            ><button class="btn btn-p btn-sm" onclick="openScholarshipsModal()">
+              <i class="ti ti-star"></i>Scholarships</button
+            ><button class="btn btn-p" onclick="openMod('payment')">
+              <i class="ti ti-plus"></i>Record Payment
+            </button>
+          </div>
+        </div>
+        <div class="fsumm">
+          <div class="sc">
+            <div class="sc-ico i-green"><i class="ti ti-trending-up"></i></div>
+            <div class="sc-val" id="fin-col">0</div>
+            <div class="sc-lbl">Collected</div>
+          </div>
+          <div class="sc">
+            <div class="sc-ico i-blue"><i class="ti ti-calendar"></i></div>
+            <div class="sc-val" id="fin-today">0</div>
+            <div class="sc-lbl">Today's Collection</div>
+          </div>
+          <div class="sc">
+            <div class="sc-ico i-purple">
+              <i class="ti ti-calendar-month"></i>
+            </div>
+            <div class="sc-val" id="fin-month">0</div>
+            <div class="sc-lbl">Monthly Collection</div>
+          </div>
+          <div class="sc">
+            <div class="sc-ico i-gold"><i class="ti ti-cash"></i></div>
+            <div class="sc-val" id="fin-tot">0</div>
+            <div class="sc-lbl">Expected</div>
+          </div>
+          <div class="sc">
+            <div class="sc-ico i-orange"><i class="ti ti-users-group"></i></div>
+            <div class="sc-val" id="fin-paydue">0</div>
+            <div class="sc-lbl">Teacher Salary Due</div>
+          </div>
+          <div class="sc">
+            <div class="sc-ico i-red"><i class="ti ti-trending-down"></i></div>
+            <div class="sc-val" id="fin-pen">0</div>
+            <div class="sc-lbl">Pending</div>
+          </div>
+          <div class="sc">
+            <div class="sc-ico i-teal"><i class="ti ti-receipt"></i></div>
+            <div class="sc-val" id="fin-exp">0</div>
+            <div class="sc-lbl">Expenses</div>
+          </div>
+          <div class="sc">
+            <div class="sc-ico i-cyan"><i class="ti ti-wallet"></i></div>
+            <div class="sc-val" id="fin-pay">0</div>
+            <div class="sc-lbl">Payroll</div>
+          </div>
+          <div class="sc">
+            <div class="sc-ico i-pink"><i class="ti ti-chart-line"></i></div>
+            <div class="sc-val" id="fin-profit">0</div>
+            <div class="sc-lbl">Profit</div>
+          </div>
+          <div class="sc">
+            <div class="sc-ico i-indigo">
+              <i class="ti ti-corner-up-left-double"></i>
+            </div>
+            <div class="sc-val" id="fin-ref">0</div>
+            <div class="sc-lbl">Refunds</div>
+          </div>
+          <div class="sc">
+            <div class="sc-ico i-yellow"><i class="ti ti-star"></i></div>
+            <div class="sc-val" id="fin-scholar">0</div>
+            <div class="sc-lbl">Scholarships</div>
+          </div>
+        </div>
+        <div class="card" style="padding: 14px 16px; margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px">
+          <div style="padding: 12px; border: 1px solid var(--w10); border-radius: 12px; background: var(--navy3)">
+            <div style="font-size: 12px; color: var(--w40); margin-bottom: 6px">Cash Inflow</div>
+            <div style="font-size: 20px; font-weight: 800" id="fin-cash-in">0</div>
+          </div>
+          <div style="padding: 12px; border: 1px solid var(--w10); border-radius: 12px; background: var(--navy3)">
+            <div style="font-size: 12px; color: var(--w40); margin-bottom: 6px">Cash Outflow</div>
+            <div style="font-size: 20px; font-weight: 800" id="fin-cash-out">0</div>
+          </div>
+          <div style="padding: 12px; border: 1px solid var(--w10); border-radius: 12px; background: var(--navy3)">
+            <div style="font-size: 12px; color: var(--w40); margin-bottom: 6px">Net Cash Flow</div>
+            <div style="font-size: 20px; font-weight: 800" id="fin-cash-net">0</div>
+          </div>
+        </div>
+        <div class="card" style="padding: 14px 16px; margin-top: 12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
+            <div style="font-weight:700">Expense Category Breakdown</div>
+            <button class="btn btn-y btn-sm" onclick="openExpensesModal()">
+              <i class="ti ti-receipt"></i>View All Expenses
+            </button>
+          </div>
+          <div id="fin-exp-breakdown" style="display:grid;gap:8px"></div>
+        </div>
+        <div class="card" style="padding: 14px 16px; margin-top: 12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
+            <div style="font-weight:700">Class-wise Fee Summary</div>
+            <div style="font-size: 12px; color: var(--w40)">Select a class to view its fee details</div>
+          </div>
+          <div style="margin-bottom:10px">
+            <label class="fl" style="font-size:11px">Select Class</label>
+            <select id="fin-class-select" class="fc2" onchange="renderFinanceClassDetails()">
+              <option value="">All classes</option>
+            </select>
+          </div>
+          <div id="fin-class-summary" style="display:grid;gap:8px"></div>
+        </div>
+        <div class="card" style="padding: 0; overflow: hidden">
+          <table class="dt">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Class</th>
+                <th>Fee</th>
+                <th>Paid</th>
+                <th>Balance</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="fin-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════
+       EXAM MAKER PAGE
+  ══════════════════════════════════════ -->
+      <div class="page" id="p-exammaker">
+        <!-- Hero -->
+        <div class="em-hero">
+          <div class="em-hero-inner">
+            <div class="em-title">
+              <i
+                class="ti ti-file-certificate"
+                style="color: var(--purple); font-size: 22px"
+              ></i
+              >Exam Maker
+            </div>
+            <div class="em-sub">
+              Create class and subject-specific exams. Select your class, choose
+              the number of questions needed, and let the system auto-populate
+              with questions from easy, medium, and hard levels. Questions are
+              automatically loaded based on your selections.
+            </div>
+          </div>
+        </div>
+
+        <!-- Builder (shown from start to allow class selection) -->
+        <div id="em-builder">
+          <div class="g2" style="margin-bottom: 18px">
+            <!-- Config -->
+            <div class="card">
+              <div class="ch"><div class="ct">Exam Configuration</div></div>
+              <div class="fg">
+                <div class="fi full">
+                  <label class="fl">Exam Title</label
+                  ><input
+                    type="text"
+                    class="fc2"
+                    id="em-ttl"
+                    placeholder="Mid-Term Examination 2025"
+                  />
+                </div>
+                <div class="fi">
+                  <label class="fl">Class *</label
+                  ><select
+                    class="fc2"
+                    id="em-cls"
+                    onchange="updateSubjectsByClass()"
+                  ></select>
+                </div>
+                <div class="fi">
+                  <label class="fl">Subject *</label
+                  ><select
+                    class="fc2"
+                    id="em-subj"
+                    onchange="updateChaptersBySubject()"
+                  ></select>
+                </div>
+                <div class="fi full">
+                  <label class="fl">Chapters (select one or more)</label
+                  ><select
+                    class="fc2"
+                    id="em-chap"
+                    multiple
+                    style="height: 80px"
+                  ></select>
+                </div>
+                <div class="fi">
+                  <label class="fl">Date</label
+                  ><input type="date" class="fc2" id="em-date" />
+                </div>
+                <div class="fi">
+                  <label class="fl">Duration</label
+                  ><input
+                    type="text"
+                    class="fc2"
+                    id="em-dur"
+                    placeholder="2 Hours 30 Minutes"
+                  />
+                </div>
+                <div
+                  style="
+                    height: 1px;
+                    background: var(--w08);
+                    margin: 8px 0;
+                    grid-column: 1/-1;
+                  "
+                ></div>
+                <div class="fi">
+                  <label class="fl">MCQs Needed</label
+                  ><input
+                    type="number"
+                    class="fc2"
+                    id="em-mcq-cnt"
+                    min="0"
+                    value="0"
+                    onchange="updateAutoSelection()"
+                  />
+                </div>
+                <div class="fi">
+                  <label class="fl">Short Questions Needed</label
+                  ><input
+                    type="number"
+                    class="fc2"
+                    id="em-sq-cnt"
+                    min="0"
+                    value="0"
+                    onchange="updateAutoSelection()"
+                  />
+                </div>
+                <div class="fi">
+                  <label class="fl">Long Questions Needed</label
+                  ><input
+                    type="number"
+                    class="fc2"
+                    id="em-lq-cnt"
+                    min="0"
+                    value="0"
+                    onchange="updateAutoSelection()"
+                  />
+                </div>
+                <div class="fi">
+                  <label class="fl">Total Marks (auto)</label
+                  ><input
+                    type="number"
+                    class="fc2"
+                    id="em-marks"
+                    readonly
+                    placeholder="0"
+                  />
+                </div>
+                <div
+                  class="fi full"
+                  style="margin-top: 5px; display: flex; gap: 8px"
+                >
+                  <button
+                    class="btn btn-g btn-sm"
+                    style="flex: 1"
+                    onclick="autoSelectQuestions()"
+                  >
+                    <i class="ti ti-wand"></i>Auto-Select Questions
+                  </button>
+                  <button
+                    class="btn btn-d btn-sm"
+                    style="width: 170px"
+                    onclick="openQuestionManager()"
+                  >
+                    <i class="ti ti-database"></i>Manage Question Bank
+                  </button>
+                </div>
+              </div>
+            </div>
+            <!-- Summary -->
+            <div class="card">
+              <div class="ch"><div class="ct">Selected Questions</div></div>
+              <div class="ecfg-grid">
+                <div class="ecfg-card">
+                  <div class="ecfg-val" id="sel-mcq" style="color: var(--blue)">
+                    0
+                  </div>
+                  <div class="ecfg-lbl">MCQs</div>
+                </div>
+                <div class="ecfg-card">
+                  <div class="ecfg-val" id="sel-sq" style="color: var(--gold)">
+                    0
+                  </div>
+                  <div class="ecfg-lbl">Short Qs</div>
+                </div>
+                <div class="ecfg-card">
+                  <div
+                    class="ecfg-val"
+                    id="sel-lq"
+                    style="color: var(--purple)"
+                  >
+                    0
+                  </div>
+                  <div class="ecfg-lbl">Long Qs</div>
+                </div>
+              </div>
+              <div
+                style="
+                  background: var(--navy3);
+                  border-radius: 8px;
+                  padding: 12px;
+                  font-size: 12px;
+                  margin-top: 2px;
+                "
+              >
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 5px;
+                  "
+                >
+                  <span style="color: var(--w40)">Questions Selected</span
+                  ><span id="sel-total" style="font-weight: 600">0</span>
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 13px;
+                  "
+                >
+                  <span style="color: var(--w40)">Total Marks</span
+                  ><span
+                    id="sel-mks"
+                    style="color: var(--gold); font-weight: 700"
+                    >0</span
+                  >
+                </div>
+                <button
+                  class="btn btn-p"
+                  style="width: 100%"
+                  onclick="genPaper()"
+                >
+                  <i class="ti ti-printer"></i>Generate Exam Paper
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Level Tabs -->
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              margin-bottom: 13px;
+              flex-wrap: wrap;
+              gap: 8px;
+            "
+          >
+            <div class="ltabs" id="ltabs">
+              <div
+                class="ltab ltab-easy"
+                data-lv="easy"
+                onclick="switchLv('easy')"
+              >
+                🟢 Easy
+              </div>
+              <div
+                class="ltab ltab-medium"
+                data-lv="medium"
+                onclick="switchLv('medium')"
+              >
+                🟡 Medium
+              </div>
+              <div
+                class="ltab ltab-hard"
+                data-lv="hard"
+                onclick="switchLv('hard')"
+              >
+                🔴 Hard
+              </div>
+            </div>
+            <div style="display: flex; gap: 7px">
+              <button class="btn btn-g btn-sm" onclick="selAll()">
+                <i class="ti ti-checks"></i>Select All
+              </button>
+              <button class="btn btn-g btn-sm" onclick="clrAll()">
+                <i class="ti ti-x"></i>Clear All
+              </button>
+            </div>
+          </div>
+
+          <!-- Q-Type Tabs -->
+          <div class="qtabs">
+            <button class="qtab on" data-qt="mcq" onclick="switchQt('mcq')">
+              <i class="ti ti-list-check"></i> MCQ
+            </button>
+            <button class="qtab" data-qt="short" onclick="switchQt('short')">
+              <i class="ti ti-pencil"></i> Short Questions
+            </button>
+            <button class="qtab" data-qt="long" onclick="switchQt('long')">
+              <i class="ti ti-writing"></i> Long Questions
+            </button>
+          </div>
+
+          <!-- Questions list -->
+          <div id="qlist"></div>
+        </div>
+      </div>
+
+      <!-- ══ TASKS ══ -->
+      <div class="page" id="p-tasks">
+        <div class="sh">
+          <div class="st">Tasks & Assignments</div>
+          <button class="btn btn-p" onclick="showTaskModal()">
+            <i class="ti ti-plus"></i>Add Task
+          </button>
+        </div>
+        <div class="fr">
+          <div class="fs">
+            <i class="ti ti-search"></i
+            ><input type="text" placeholder="Search tasks…" id="task-search" />
+          </div>
+          <select class="fsel" id="task-class-filter">
+            <option value="">All Classes</option>
+          </select>
+          <select class="fsel" id="task-type-filter">
+            <option value="">All Types</option>
+            <option>Summer</option>
+            <option>Winter</option>
+          </select>
+          <select class="fsel" id="task-status-filter">
+            <option value="">All Status</option>
+            <option>Active</option>
+            <option>Completed</option>
+            <option>Cancelled</option>
+          </select>
+        </div>
+        <div class="card" style="padding: 0; overflow: hidden">
+          <table class="dt">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Class</th>
+                <th>Type</th>
+                <th>Due Date</th>
+                <th>Marks</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="task-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ ANNOUNCEMENTS ══ -->
+      <div class="page" id="p-announce">
+        <div class="sh">
+          <div class="st">Announcements</div>
+          <button class="btn btn-p" onclick="openMod('ann')">
+            <i class="ti ti-plus"></i>New Announcement
+          </button>
+        </div>
+        <div id="ann-list"></div>
+      </div>
+
+      <!-- ══ LIBRARY ══ -->
+      <div class="page" id="p-library">
+        <div class="sh">
+          <div class="st">Library</div>
+          <button class="btn btn-p" onclick="openMod('book')">
+            <i class="ti ti-plus"></i>Add Book
+          </button>
+        </div>
+        <div class="fr">
+          <div class="fs">
+            <i class="ti ti-search"></i
+            ><input
+              type="text"
+              placeholder="Search books…"
+              oninput="filterBooks(this.value)"
+            />
+          </div>
+          <select class="fsel" onchange="filterBooksCat(this.value)">
+            <option value="">All Categories</option>
+            <option>Science</option>
+            <option>Mathematics</option>
+            <option>Literature</option>
+            <option>History</option>
+            <option>Reference</option>
+          </select>
+        </div>
+        <div class="card" style="padding: 0; overflow: hidden">
+          <table class="dt">
+            <thead>
+              <tr>
+                <th>Book</th>
+                <th>ISBN</th>
+                <th>Author</th>
+                <th>Category</th>
+                <th>Total</th>
+                <th>Available</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="lib-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ HOSTEL MANAGEMENT ══ -->
+      <div class="page" id="p-hostel">
+        <div class="sh">
+          <div class="st">Hostel Management</div>
+          <button class="btn btn-p" disabled>
+            <i class="ti ti-home-2"></i>Coming Soon
+          </button>
+        </div>
+        <div class="card" style="padding: 28px; text-align: center;">
+          <div style="font-size: 56px; color: var(--gold); margin-bottom: 12px;">
+            <i class="ti ti-home-2"></i>
+          </div>
+          <div style="font-size: 24px; font-weight: 700; margin-bottom: 8px;">
+            Hostel Management
+          </div>
+          <div style="color: var(--w60); max-width: 560px; margin: 0 auto; line-height: 1.6;">
+            This module is currently under development. Upcoming features will include
+            dormitory management, room allocation, student hostel records, and fee tracking.
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SETTINGS ══ -->
+      <div class="page" id="p-settings">
+        <div class="sh"><div class="st">Settings</div></div>
+        <div class="g2">
+          <div class="card">
+            <div class="ch"><div class="ct">School Information</div></div>
+            <div class="fg">
+              <div class="fi full">
+                <label class="fl">School Name</label
+                ><input
+                  type="text"
+                  class="fc2"
+                  id="cfg-name"
+                  value="EduMgmt Academy"
+                />
+              </div>
+              <div class="fi">
+                <label class="fl">Principal</label
+                ><input
+                  type="text"
+                  class="fc2"
+                  id="cfg-princ"
+                  value="Dr. Sarah Johnson"
+                />
+              </div>
+              <div class="fi">
+                <label class="fl">Contact</label
+                ><input
+                  type="text"
+                  class="fc2"
+                  id="cfg-phone"
+                  value="+1 555-0100"
+                />
+              </div>
+              <div class="fi full">
+                <label class="fl">Address</label
+                ><input
+                  type="text"
+                  class="fc2"
+                  id="cfg-addr"
+                  value="123 Education Blvd, Learning City"
+                />
+              </div>
+            </div>
+            <div style="margin-top: 13px">
+              <button class="btn btn-p btn-sm" onclick="saveCfg()">
+                <i class="ti ti-check"></i>Save Settings
+              </button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ch"><div class="ct">JSON Data Management</div></div>
+            <div
+              style="
+                background: var(--navy3);
+                border-radius: 9px;
+                padding: 14px;
+                margin-bottom: 12px;
+                font-size: 12px;
+                color: var(--w70);
+                line-height: 1.7;
+              "
+            >
+              All data is stored and exported as
+              <strong style="color: var(--gold)">JSON files</strong>. Use the
+              buttons below to save your database to a local JSON file or load
+              it back. You can also export individual sections (students,
+              teachers) as separate JSON files.
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <button class="btn btn-p btn-sm" onclick="exportAll()">
+                <i class="ti ti-database-export"></i>Export Full Database JSON
+              </button>
+              <label class="btn btn-g btn-sm" style="cursor: pointer"
+                ><i class="ti ti-database-import"></i>Import Full Database
+                JSON<input
+                  type="file"
+                  accept=".json"
+                  style="display: none"
+                  onchange="importAll(event)"
+              /></label>
+              <div
+                style="height: 1px; background: var(--w08); margin: 3px 0"
+              ></div>
+              <button
+                class="btn btn-g btn-sm"
+                onclick="exportSection('students')"
+              >
+                <i class="ti ti-users"></i>Export Students JSON
+              </button>
+              <button
+                class="btn btn-g btn-sm"
+                onclick="exportSection('teachers')"
+              >
+                <i class="ti ti-user-star"></i>Export Teachers JSON
+              </button>
+              <button
+                class="btn btn-g btn-sm"
+                onclick="exportSection('classes')"
+              >
+                <i class="ti ti-building-community"></i>Export Classes JSON
+              </button>
+              <div
+                style="height: 1px; background: var(--w08); margin: 3px 0"
+              ></div>
+              <button class="btn btn-d btn-sm" onclick="clearAll()">
+                <i class="ti ti-trash"></i>Clear All Data
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ══════════════════════════════════════
+     MODALS
+══════════════════════════════════════ -->
+    <!-- Student Modal -->
+    <div class="mo" id="mod-student">
+      <div class="md">
+        <div class="mh">
+          <div class="mt" id="stu-mod-t">Add New Student</div>
+          <button class="xbtn" onclick="closeMod('mod-student')">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+        <div class="fg">
+          <div class="fi">
+            <label class="fl">First Name *</label
+            ><input type="text" class="fc2" id="sf-fn" placeholder="John" />
+          </div>
+          <div class="fi">
+            <label class="fl">Last Name *</label
+            ><input type="text" class="fc2" id="sf-ln" placeholder="Doe" />
+          </div>
+          <div class="fi">
+            <label class="fl">Roll Number *</label
+            ><input
+              type="text"
+              class="fc2"
+              id="sf-roll"
+              placeholder="2025-001"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Date of Birth</label
+            ><input type="date" class="fc2" id="sf-dob" />
+          </div>
+          <div class="fi">
+            <label class="fl">Gender</label
+            ><select class="fc2" id="sf-gen">
+              <option>Male</option>
+              <option>Female</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="fi">
+            <label class="fl">Class *</label
+            ><select class="fc2" id="sf-cls"></select>
+          </div>
+          <div class="fi">
+            <label class="fl">Photo URL</label
+            ><input
+              type="text"
+              class="fc2"
+              id="sf-photo-url"
+              placeholder="https://... or base64"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Photo Upload</label
+            ><input
+              type="file"
+              class="fc2"
+              id="sf-photo-file"
+              accept="image/*"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Parent / Guardian</label
+            ><select class="fc2" id="sf-parent-select"></select>
+          </div>
+          <div class="fi">
+            <label class="fl">Parent Name (quick text)</label
+            ><input
+              type="text"
+              class="fc2"
+              id="sf-par"
+              placeholder="Jane Doe"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Emergency Contact</label
+            ><input
+              type="text"
+              class="fc2"
+              id="sf-emer-name"
+              placeholder="Parent / Relative Name"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Emergency Relation</label
+            ><input
+              type="text"
+              class="fc2"
+              id="sf-emer-rel"
+              placeholder="Mother / Father / Guardian"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Emergency Phone</label
+            ><input
+              type="text"
+              class="fc2"
+              id="sf-emer-phone"
+              placeholder="+1 555-0000"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Emergency Email</label
+            ><input
+              type="email"
+              class="fc2"
+              id="sf-emer-email"
+              placeholder="parent@email.com"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Contact</label
+            ><input
+              type="text"
+              class="fc2"
+              id="sf-con"
+              placeholder="+1 555-0000"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Email</label
+            ><input
+              type="email"
+              class="fc2"
+              id="sf-em"
+              placeholder="student@email.com"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Allergies</label
+            ><input
+              type="text"
+              class="fc2"
+              id="sf-allergies"
+              placeholder="Peanuts, pollen..."
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Known Conditions</label
+            ><input
+              type="text"
+              class="fc2"
+              id="sf-conditions"
+              placeholder="Asthma, diabetes..."
+            />
+          </div>
+          <div class="fi full">
+            <label class="fl">Medical Notes</label
+            ><textarea
+              class="fc2"
+              id="sf-med-notes"
+              rows="2"
+              placeholder="Any medical considerations"
+            ></textarea>
+          </div>
+          <div class="fi full">
+            <label class="fl">Annual Fee</label
+            ><input type="number" class="fc2" id="sf-fee" placeholder="5000" />
+          </div>
+          <div class="fi full">
+            <label class="fl">Parent Management</label
+            ><div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-g btn-sm" type="button" onclick="openParentModal()"><i class="ti ti-user-plus"></i>Create Parent</button>
+              <button class="btn btn-o btn-sm" type="button" onclick="refreshParentOptions()"><i class="ti ti-refresh"></i>Refresh Parents</button>
+            </div>
+          </div>
+          <div class="fi">
+            <label class="fl">Status</label
+            ><select class="fc2" id="sf-stat">
+              <option>Active</option>
+              <option>Inactive</option>
+              <option>Graduated</option>
+            </select>
+          </div>
+          <div class="fi">
+            <label class="fl">Blood Group</label
+            ><select class="fc2" id="sf-bld">
+              <option>A+</option>
+              <option>A-</option>
+              <option>B+</option>
+              <option>B-</option>
+              <option>O+</option>
+              <option>O-</option>
+              <option>AB+</option>
+              <option>AB-</option>
+            </select>
+          </div>
+          <div class="fi full">
+            <label class="fl">Address</label
+            ><input
+              type="text"
+              class="fc2"
+              id="sf-addr"
+              placeholder="123 Main Street"
+            />
+          </div>
+        </div>
+        <input type="hidden" id="sf-id" />
+        <div class="mf">
+          <button class="btn btn-g" onclick="closeMod('mod-student')">
+            Cancel</button
+          ><button class="btn btn-p" onclick="saveStu()">
+            <i class="ti ti-check"></i>Save Student
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="mo" id="mod-parent">
+      <div class="md" style="min-width: 420px; max-width: 95%">
+        <div class="mh">
+          <div class="mt">Create Parent</div>
+          <button class="xbtn" onclick="closeParentModal()">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+        <div class="fg">
+          <input type="hidden" id="parent-form-id" />
+          <div class="fi">
+            <label class="fl">First Name *</label>
+            <input type="text" class="fc2" id="parent-form-fname" placeholder="Jane" />
+          </div>
+          <div class="fi">
+            <label class="fl">Last Name *</label>
+            <input type="text" class="fc2" id="parent-form-lname" placeholder="Doe" />
+          </div>
+          <div class="fi">
+            <label class="fl">Relationship</label>
+            <input type="text" class="fc2" id="parent-form-relationship" placeholder="Mother / Guardian" />
+          </div>
+          <div class="fi">
+            <label class="fl">Email</label>
+            <input type="email" class="fc2" id="parent-form-email" placeholder="parent@email.com" />
+          </div>
+          <div class="fi">
+            <label class="fl">Phone</label>
+            <input type="text" class="fc2" id="parent-form-phone" placeholder="+1 555-0000" />
+          </div>
+          <div class="fi">
+            <label class="fl">Address</label>
+            <input type="text" class="fc2" id="parent-form-address" placeholder="123 Main Street" />
+          </div>
+          <div class="fi">
+            <label class="fl">Occupation</label>
+            <input type="text" class="fc2" id="parent-form-occupation" placeholder="Engineer" />
+          </div>
+          <div class="fi">
+            <label class="fl">Status</label>
+            <select class="fc2" id="parent-form-status">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="mf">
+          <button class="btn btn-g" onclick="closeParentModal()">Cancel</button>
+          <button class="btn btn-p" onclick="saveParent()"><i class="ti ti-check"></i>Save Parent</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mo" id="mod-promote">
+      <div class="md" style="min-width: 420px; max-width: 95%">
+        <div class="mh">
+          <div class="mt">Promote Class</div>
+          <button class="xbtn" onclick="closeMod('mod-promote')">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+        <div class="fg">
+          <div class="fi">
+            <label class="fl">From Class *</label
+            ><select class="fc2" id="pc-from-class"></select>
+          </div>
+          <div class="fi">
+            <label class="fl">To Class *</label
+            ><select class="fc2" id="pc-to-class"></select>
+          </div>
+          <div class="fi full" style="font-size: 12px; color: var(--w60)">
+            This will move all active students from the source class to the
+            target class.
+          </div>
+        </div>
+        <div class="mf">
+          <button class="btn btn-g" onclick="closeMod('mod-promote')">
+            Cancel</button
+          ><button class="btn btn-p" onclick="savePromoteClass()">
+            <i class="ti ti-check"></i>Promote Students
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- Question Bank Manager Modal -->
+    <div class="mo" id="mod-qbank">
+      <div class="md" style="min-width: 720px; max-width: 95%">
+        <div class="mh">
+          <div class="mt">Question Bank Manager</div>
+          <button class="xbtn" onclick="closeMod('mod-qbank')">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+        <div
+          class="mf"
+          style="
+            display: flex;
+            gap: 12px;
+            flex-direction: column;
+            padding: 14px;
+          "
+        >
+          <div style="display: flex; gap: 8px; align-items: center">
+            <select id="qm-class" class="fc2" onchange="qmLoadQuestions()">
+              <option value="">Select Class</option>
+            </select>
+            <select id="qm-subject" class="fc2" onchange="qmLoadQuestions()">
+              <option value="">All Subjects</option>
+            </select>
+            <select id="qm-diff" class="fc2" onchange="qmLoadQuestions()">
+              <option value="">All Difficulties</option>
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+            <select id="qm-type" class="fc2" onchange="qmLoadQuestions()">
+              <option value="">All Types</option>
+              <option value="mcq">MCQ</option>
+              <option value="short">Short</option>
+              <option value="long">Long</option>
+            </select>
+            <button class="btn btn-g btn-sm" onclick="qmLoadQuestions()">
+              Refresh
+            </button>
+          </div>
+          <div style="display: flex; gap: 12px">
+            <div
+              style="
+                flex: 1;
+                max-height: 360px;
+                overflow: auto;
+                background: #fff;
+                padding: 8px;
+                border-radius: 6px;
+              "
+            >
+              <table class="dt" style="width: 100%">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Chapter</th>
+                    <th>Question</th>
+                    <th>Marks</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="qm-list"></tbody>
+              </table>
+            </div>
+            <div
+              style="
+                width: 360px;
+                background: #fff;
+                padding: 10px;
+                border-radius: 6px;
+              "
+            >
+              <div style="font-weight: 700; margin-bottom: 8px">
+                New / Edit Question
+              </div>
+              <input type="hidden" id="qm-id" />
+              <div class="fi">
+                <label class="fl">Class</label
+                ><select id="qm-class-id" class="fc2"></select>
+              </div>
+              <div class="fi">
+                <label class="fl">Subject</label
+                ><select id="qm-subject-id" class="fc2"></select>
+              </div>
+              <div class="fi">
+                <label class="fl">Chapter</label
+                ><input id="qm-chapter" class="fc2" />
+              </div>
+              <div class="fi">
+                <label class="fl">Type</label
+                ><select id="qm-type-id" class="fc2">
+                  <option value="mcq">MCQ</option>
+                  <option value="short">Short</option>
+                  <option value="long">Long</option>
+                </select>
+              </div>
+              <div class="fi">
+                <label class="fl">Difficulty</label
+                ><select id="qm-difficulty-id" class="fc2">
+                  <option value="easy">Easy</option>
+                  <option value="medium">Medium</option>
+                  <option value="hard">Hard</option>
+                </select>
+              </div>
+              <div class="fi">
+                <label class="fl">Marks</label
+                ><input id="qm-marks" type="number" class="fc2" value="1" />
+              </div>
+              <div class="fi">
+                <label class="fl">Question Text</label
+                ><textarea
+                  id="qm-text"
+                  class="fc2"
+                  style="height: 80px"
+                ></textarea>
+              </div>
+              <div class="fi">
+                <label class="fl">Options (one per line, MCQ only)</label
+                ><textarea
+                  id="qm-options"
+                  class="fc2"
+                  style="height: 60px"
+                  placeholder="Option A\nOption B\nOption C\nOption D"
+                ></textarea>
+              </div>
+              <div class="fi">
+                <label class="fl">Answer</label
+                ><input id="qm-answer" class="fc2" />
+              </div>
+              <div style="display: flex; gap: 8px; margin-top: 8px">
+                <button class="btn btn-p" onclick="qmSaveQuestion()">
+                  Save</button
+                ><button class="btn btn-d" onclick="qmClearForm()">
+                  Clear
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Teacher Modal -->
+    <div class="mo" id="mod-teacher">
+      <div class="md">
+        <div class="mh">
+          <div class="mt" id="tch-mod-t">Add New Teacher</div>
+          <button class="xbtn" onclick="closeMod('mod-teacher')">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+        <div class="fg">
+          <div class="fi">
+            <label class="fl">First Name *</label
+            ><input type="text" class="fc2" id="tf-fn" placeholder="Jane" />
+          </div>
+          <div class="fi">
+            <label class="fl">Last Name *</label
+            ><input type="text" class="fc2" id="tf-ln" placeholder="Smith" />
+          </div>
+          <div class="fi">
+            <label class="fl">Employee ID *</label
+            ><input type="text" class="fc2" id="tf-eid" placeholder="TCH-001" />
+          </div>
+          <div class="fi">
+            <label class="fl">Department</label
+            ><select class="fc2" id="tf-dept">
+              <option>Science</option>
+              <option>Mathematics</option>
+              <option>English</option>
+              <option>Social Studies</option>
+              <option>Computer Science</option>
+              <option>Arts</option>
+              <option>Physical Education</option>
+              <option>Urdu</option>
+            </select>
+          </div>
+          <div class="fi">
+            <label class="fl">Qualification</label
+            ><input
+              type="text"
+              class="fc2"
+              id="tf-qual"
+              placeholder="M.Sc. Physics"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Experience (yrs)</label
+            ><input type="number" class="fc2" id="tf-exp" placeholder="5" />
+          </div>
+          <div class="fi">
+            <label class="fl">Contact</label
+            ><input
+              type="text"
+              class="fc2"
+              id="tf-con"
+              placeholder="+1 555-0000"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Email</label
+            ><input
+              type="email"
+              class="fc2"
+              id="tf-em"
+              placeholder="teacher@edu.com"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Monthly Salary</label
+            ><input type="number" class="fc2" id="tf-sal" placeholder="4000" />
+          </div>
+          <div class="fi">
+            <label class="fl">Join Date</label
+            ><input type="date" class="fc2" id="tf-join" />
+          </div>
+          <div class="fi">
+            <label class="fl">Status</label
+            ><select class="fc2" id="tf-stat">
+              <option>Active</option>
+              <option>On Leave</option>
+              <option>Inactive</option>
+            </select>
+          </div>
+          <div class="fi">
+            <label class="fl">Subjects (comma sep.)</label
+            ><input
+              type="text"
+              class="fc2"
+              id="tf-subs"
+              placeholder="Physics, Chemistry"
+            />
+          </div>
+        </div>
+        <input type="hidden" id="tf-id" />
+        <div class="mf">
+          <button class="btn btn-g" onclick="closeMod('mod-teacher')">
+            Cancel</button
+          ><button class="btn btn-p" onclick="saveTch()">
+            <i class="ti ti-check"></i>Save Teacher
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Class Modal -->
+    <div class="mo" id="mod-class">
+      <div class="md" style="width: 450px">
+        <div class="mh">
+          <div class="mt">Add Class / Section</div>
+          <button class="xbtn" onclick="closeMod('mod-class')">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+        <div class="fg">
+          <div class="fi">
+            <label class="fl">Class Name *</label
+            ><input
+              type="text"
+              class="fc2"
+              id="cf-name"
+              placeholder="Grade 10"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Section</label
+            ><input type="text" class="fc2" id="cf-sec" placeholder="A" />
+          </div>
+          <div class="fi">
+            <label class="fl">Institution Type</label
+            ><select class="fc2" id="cf-institutionType">
+              <option value="School">School</option>
+              <option value="College">College</option>
+              <option value="Islamic School">Islamic School</option>
+            </select>
+          </div>
+          <div class="fi">
+            <label class="fl">Academic Level</label
+            ><input
+              type="text"
+              class="fc2"
+              id="cf-academicLevel"
+              placeholder="Primary / Grade 10 / Semester 1"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Class Teacher</label
+            ><select class="fc2" id="cf-tch"></select>
+          </div>
+          <div class="fi">
+            <label class="fl">Capacity</label
+            ><input type="number" class="fc2" id="cf-cap" placeholder="30" />
+          </div>
+          <div class="fi">
+            <label class="fl">Room No.</label
+            ><input type="text" class="fc2" id="cf-room" placeholder="101" />
+          </div>
+          <div class="fi">
+            <label class="fl">Annual Fee</label
+            ><input type="number" class="fc2" id="cf-fee" placeholder="5000" />
+          </div>
+        </div>
+        <input type="hidden" id="cf-id" />
+        <div class="mf">
+          <button class="btn btn-g" onclick="closeMod('mod-class')">
+            Cancel</button
+          ><button class="btn btn-p" onclick="saveCls()">
+            <i class="ti ti-check"></i>Save Class
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subject Modal -->
+    <div class="mo" id="mod-subject">
+      <div class="md" style="width: 450px">
+        <div class="mh">
+          <div class="mt">Add Subject</div>
+          <button class="xbtn" onclick="closeMod('mod-subject')">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+        <div class="fg">
+          <div class="fi">
+            <label class="fl">Subject Name *</label
+            ><input
+              type="text"
+              class="fc2"
+              id="sbf-name"
+              placeholder="Physics"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Code</label
+            ><input
+              type="text"
+              class="fc2"
+              id="sbf-code"
+              placeholder="PHY-101"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Department</label
+            ><select class="fc2" id="sbf-dept">
+              <option>Science</option>
+              <option>Mathematics</option>
+              <option>English</option>
+              <option>Social Studies</option>
+              <option>Computer Science</option>
+              <option>Islamic studies</option>
+              <option>Urdu</option>
+            </select>
+          </div>
+          <div class="fi">
+            <label class="fl">Teacher</label
+            ><select class="fc2" id="sbf-tch"></select>
+          </div>
+          <div class="fi">
+            <label class="fl">Credits</label
+            ><input type="number" class="fc2" id="sbf-cr" placeholder="4" />
+          </div>
+          <div class="fi">
+            <label class="fl">Classes</label
+            ><input
+              type="text"
+              class="fc2"
+              id="sbf-cls"
+              placeholder="Grade 10, Grade 11"
+            />
+          </div>
+        </div>
+        <div class="mf">
+          <button class="btn btn-g" onclick="closeMod('mod-subject')">
+            Cancel</button
+          ><button class="btn btn-p" onclick="saveSubj()">
+            <i class="ti ti-check"></i>Save
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Announcement Modal -->
+    <div class="mo" id="mod-ann">
+      <div class="md" style="width: 500px">
+        <div class="mh">
+          <div class="mt">New Announcement</div>
+          <button class="xbtn" onclick="closeMod('mod-ann')">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+        <div class="fg">
+          <div class="fi full">
+            <label class="fl">Title *</label
+            ><input
+              type="text"
+              class="fc2"
+              id="af-ttl"
+              placeholder="Announcement title"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Category</label
+            ><select class="fc2" id="af-cat">
+              <option>General</option>
+              <option>Academic</option>
+              <option>Event</option>
+              <option>Holiday</option>
+              <option>Exam</option>
+              <option>Sports</option>
+            </select>
+          </div>
+          <div class="fi">
+            <label class="fl">Priority</label
+            ><select class="fc2" id="af-pri">
+              <option>Normal</option>
+              <option>High</option>
+              <option>Urgent</option>
+            </select>
+          </div>
+          <div class="fi full">
+            <label class="fl">Message *</label
+            ><textarea
+              class="fc2"
+              id="af-msg"
+              rows="4"
+              placeholder="Write your announcement…"
+            ></textarea>
+          </div>
+        </div>
+        <div class="mf">
+          <button class="btn btn-g" onclick="closeMod('mod-ann')">Cancel</button
+          ><button class="btn btn-p" onclick="saveAnn()">
+            <i class="ti ti-speakerphone"></i>Publish
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="mo" id="mod-payment">
+      <div class="md" style="width: 470px">
+        <div class="mh">
+          <div class="mt">Record Fee Payment</div>
+          <button class="xbtn" onclick="closeMod('mod-payment')">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+        <div class="fg">
+          <div class="fi full">
+            <label class="fl">Student *</label
+            ><select class="fc2" id="pf-stu"></select>
+          </div>
+          <div class="fi">
+            <label class="fl">Amount</label
+            ><input type="number" class="fc2" id="pf-amt" placeholder="500" />
+          </div>
+          <div class="fi">
+            <label class="fl">Date</label
+            ><input type="date" class="fc2" id="pf-date" />
+          </div>
+          <div class="fi">
+            <label class="fl">Method</label
+            ><select class="fc2" id="pf-mth">
+              <option>Cash</option>
+              <option>Bank Transfer</option>
+              <option>Card</option>
+              <option>Cheque</option>
+            </select>
+          </div>
+          <div class="fi">
+            <label class="fl">Receipt No.</label
+            ><input type="text" class="fc2" id="pf-rec" placeholder="RCP-001" />
+          </div>
+          <div class="fi">
+            <label class="fl">Remarks</label
+            ><input
+              type="text"
+              class="fc2"
+              id="pf-rem"
+              placeholder="Optional"
+            />
+          </div>
+        </div>
+        <div class="mf">
+          <button class="btn btn-g" onclick="closeMod('mod-payment')">
+            Cancel</button
+          ><button class="btn btn-p" onclick="savePay()">
+            <i class="ti ti-check"></i>Record
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Expense Modal -->
+    <div class="mo" id="mod-expense">
+      <div class="md" style="width: 520px">
+        <div class="mh">
+          <div class="mt">Add Expense</div>
+          <button class="xbtn" onclick="closeMod('mod-expense')">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+        <div class="fg">
+          <div class="fi full">
+            <label class="fl">Title *</label
+            ><input
+              type="text"
+              class="fc2"
+              id="exp-title"
+              placeholder="Office supplies"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Category</label
+            ><input
+              type="text"
+              class="fc2"
+              id="exp-category"
+              placeholder="General"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Amount *</label
+            ><input
+              type="number"
+              class="fc2"
+              id="exp-amount"
+              placeholder="120.00"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Date</label
+            ><input type="date" class="fc2" id="exp-date" />
+          </div>
+          <div class="fi">
+            <label class="fl">Paid To</label
+            ><input
+              type="text"
+              class="fc2"
+              id="exp-paidto"
+              placeholder="Vendor name"
+            />
+          </div>
+          <div class="fi full">
+            <label class="fl">Notes</label
+            ><textarea
+              class="fc2"
+              id="exp-notes"
+              rows="3"
+              placeholder="Optional details..."
+            ></textarea>
+          </div>
+        </div>
+        <div class="mf">
+          <button class="btn btn-g" onclick="closeMod('mod-expense')">
+            Cancel</button
+          ><button class="btn btn-p" onclick="saveExpense()">
+            <i class="ti ti-check"></i>Save Expense
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payroll Modal -->
+    <div class="mo" id="mod-payroll">
+      <div class="md" style="width: 540px">
+        <div class="mh">
+          <div class="mt">Create Payroll Entry</div>
+          <button class="xbtn" onclick="closeMod('mod-payroll')">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+        <div class="fg">
+          <div class="fi full">
+            <label class="fl">Teacher *</label
+            ><select class="fc2" id="pr-teacher"></select>
+          </div>
+          <div class="fi">
+            <label class="fl">Period Start *</label
+            ><input type="date" class="fc2" id="pr-start" />
+          </div>
+          <div class="fi">
+            <label class="fl">Period End *</label
+            ><input type="date" class="fc2" id="pr-end" />
+          </div>
+          <div class="fi">
+            <label class="fl">Amount *</label
+            ><input
+              type="number"
+              class="fc2"
+              id="pr-amount"
+              placeholder="2500"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Status</label
+            ><select class="fc2" id="pr-status">
+              <option>Pending</option>
+              <option>Paid</option>
+            </select>
+          </div>
+          <div class="fi">
+            <label class="fl">Method</label
+            ><select class="fc2" id="pr-method">
+              <option>Bank Transfer</option>
+              <option>Cash</option>
+              <option>Cheque</option>
+            </select>
+          </div>
+          <div class="fi">
+            <label class="fl">Reference</label
+            ><input
+              type="text"
+              class="fc2"
+              id="pr-reference"
+              placeholder="PAY-123"
+            />
+          </div>
+          <div class="fi full">
+            <label class="fl">Notes</label
+            ><textarea
+              class="fc2"
+              id="pr-notes"
+              rows="3"
+              placeholder="Optional payroll note..."
+            ></textarea>
+          </div>
+        </div>
+        <div class="mf">
+          <button class="btn btn-g" onclick="closeMod('mod-payroll')">
+            Cancel</button
+          ><button class="btn btn-p" onclick="savePayroll()">
+            <i class="ti ti-check"></i>Save Payroll
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grade Modal -->
+    <div class="mo" id="mod-grade">
+      <div class="md" style="width: 470px">
+        <div class="mh">
+          <div class="mt">Enter Grade</div>
+          <button class="xbtn" onclick="closeMod('mod-grade')">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+        <div class="fg">
+          <div class="fi full">
+            <label class="fl">Student *</label
+            ><select class="fc2" id="gf-stu"></select>
+          </div>
+          <div class="fi">
+            <label class="fl">Subject</label
+            ><select class="fc2" id="gf-sub"></select>
+          </div>
+          <div class="fi">
+            <label class="fl">Exam Type</label
+            ><select class="fc2" id="gf-type">
+              <option>Midterm</option>
+              <option>Final</option>
+              <option>Quiz</option>
+              <option>Assignment</option>
+            </select>
+          </div>
+          <div class="fi">
+            <label class="fl">Marks Obtained</label
+            ><input
+              type="number"
+              class="fc2"
+              id="gf-mks"
+              placeholder="85"
+              min="0"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Total Marks</label
+            ><input
+              type="number"
+              class="fc2"
+              id="gf-tot"
+              placeholder="100"
+              value="100"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Term</label
+            ><select class="fc2" id="gf-term">
+              <option>Term 1</option>
+              <option>Term 2</option>
+              <option>Term 3</option>
+            </select>
+          </div>
+        </div>
+        <div class="mf">
+          <button class="btn btn-g" onclick="closeMod('mod-grade')">
+            Cancel</button
+          ><button class="btn btn-p" onclick="saveGrd()">
+            <i class="ti ti-check"></i>Save
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Book Modal -->
+    <div class="mo" id="mod-book">
+      <div class="md" style="width: 450px">
+        <div class="mh">
+          <div class="mt">Add Library Book</div>
+          <button class="xbtn" onclick="closeMod('mod-book')">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+        <div class="fg">
+          <div class="fi full">
+            <label class="fl">Title *</label
+            ><input
+              type="text"
+              class="fc2"
+              id="bf-ttl"
+              placeholder="Book title"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Author</label
+            ><input type="text" class="fc2" id="bf-auth" placeholder="Author" />
+          </div>
+          <div class="fi">
+            <label class="fl">ISBN</label
+            ><input
+              type="text"
+              class="fc2"
+              id="bf-isbn"
+              placeholder="978-000-000"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Category</label
+            ><select class="fc2" id="bf-cat">
+              <option>Science</option>
+              <option>Mathematics</option>
+              <option>Literature</option>
+              <option>History</option>
+              <option>Reference</option>
+            </select>
+          </div>
+          <div class="fi">
+            <label class="fl">Total Copies</label
+            ><input type="number" class="fc2" id="bf-cop" placeholder="5" />
+          </div>
+          <div class="fi">
+            <label class="fl">Publisher</label
+            ><input
+              type="text"
+              class="fc2"
+              id="bf-pub"
+              placeholder="Publisher"
+            />
+          </div>
+        </div>
+        <div class="mf">
+          <button class="btn btn-g" onclick="closeMod('mod-book')">
+            Cancel</button
+          ><button class="btn btn-p" onclick="saveBook()">
+            <i class="ti ti-check"></i>Add Book
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Timetable Entry Modal -->
+    <div class="mo" id="mod-timetable">
+      <div class="md" style="width: 520px; max-width: 95vw">
+        <div class="mh">
+          <div class="mt">Add Timetable Entry</div>
+          <button class="xbtn" onclick="closeMod('mod-timetable')">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+        <div class="fg">
+          <div class="fi">
+            <label class="fl">Class *</label
+            ><select class="fc2" id="tt-classId"></select>
+          </div>
+          <div class="fi">
+            <label class="fl">Institution Type</label
+            ><select class="fc2" id="tt-institutionType">
+              <option value="School">School</option>
+              <option value="College">College</option>
+              <option value="Islamic School">Islamic School</option>
+            </select>
+          </div>
+          <div class="fi">
+            <label class="fl">Day *</label
+            ><select class="fc2" id="tt-dayOfWeek">
+              <option value="">Select day</option>
+              <option value="1">Monday</option>
+              <option value="2">Tuesday</option>
+              <option value="3">Wednesday</option>
+              <option value="4">Thursday</option>
+              <option value="5">Friday</option>
+              <option value="6">Saturday</option>
+            </select>
+          </div>
+          <div class="fi">
+            <label class="fl">Slot *</label
+            ><select class="fc2" id="tt-slot">
+              <option value="">Select slot</option>
+              <option value="1">Slot 1</option>
+              <option value="2">Slot 2</option>
+              <option value="3">Slot 3</option>
+              <option value="4">Slot 4</option>
+              <option value="5">Slot 5</option>
+              <option value="6">Slot 6</option>
+              <option value="7">Slot 7</option>
+              <option value="8">Slot 8</option>
+            </select>
+          </div>
+          <div class="fi">
+            <label class="fl">Subject</label
+            ><select class="fc2" id="tt-subjectId">
+              <option value="">Select subject</option>
+            </select>
+          </div>
+          <div class="fi">
+            <label class="fl">Session Type</label
+            ><select class="fc2" id="tt-sessionType">
+              <option value="Regular">Regular</option>
+              <option value="Lecture">Lecture</option>
+              <option value="Lab">Lab</option>
+              <option value="Islamic Studies">Islamic Studies</option>
+              <option value="Prayer">Prayer</option>
+              <option value="Break">Break</option>
+              <option value="Exam">Exam</option>
+              <option value="Activity">Activity</option>
+            </select>
+          </div>
+          <div class="fi">
+            <label class="fl">Period Name</label
+            ><input type="text" class="fc2" id="tt-periodName" placeholder="First Period / Quran / Lab" />
+          </div>
+          <div class="fi">
+            <label class="fl">Start Time</label
+            ><input type="time" class="fc2" id="tt-startTime" />
+          </div>
+          <div class="fi">
+            <label class="fl">End Time</label
+            ><input type="time" class="fc2" id="tt-endTime" />
+          </div>
+          <div class="fi">
+            <label class="fl">Teacher</label
+            ><select class="fc2" id="tt-teacherId">
+              <option value="">Select teacher</option>
+            </select>
+          </div>
+          <div class="fi">
+            <label class="fl">Room</label
+            ><input type="text" class="fc2" id="tt-room" placeholder="A101" />
+          </div>
+          <div class="fi full">
+            <label class="fl">Note</label
+            ><input
+              type="text"
+              class="fc2"
+              id="tt-note"
+              placeholder="Optional note"
+            />
+          </div>
+        </div>
+        <div class="mf">
+          <button class="btn btn-g" onclick="closeMod('mod-timetable')">
+            Cancel</button
+          ><button class="btn btn-p" onclick="saveTimetable()">
+            <i class="ti ti-check"></i>Save Entry
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exam Paper Preview Modal -->
+    <div class="mo" id="mod-epaper">
+      <div class="md" style="width: 740px; max-height: 93vh">
+        <div class="mh">
+          <div class="mt">📄 Generated Exam Paper</div>
+          <div style="display: flex; gap: 7px; align-items: center">
+            <button class="btn btn-p btn-sm" onclick="printPaper()">
+              <i class="ti ti-printer"></i>Print / Save PDF
+            </button>
+            <button class="xbtn" onclick="closeMod('mod-epaper')">
+              <i class="ti ti-x"></i>
+            </button>
+          </div>
+        </div>
+        <div id="epaper-content"></div>
+      </div>
+    </div>
+
+    <!-- Task Modal -->
+    <div class="mo" id="task-modal">
+      <div class="md" style="width: 540px">
+        <div class="mh">
+          <div class="mt">Add / Edit Task</div>
+          <button class="xbtn" onclick="closeTaskModal()">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+        <div class="fg">
+          <div class="fi full">
+            <label class="fl">Title *</label
+            ><input
+              type="text"
+              class="fc2"
+              id="task-title"
+              placeholder="Task title"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Class *</label
+            ><select class="fc2" id="task-class-select"></select>
+          </div>
+          <div class="fi">
+            <label class="fl">Type *</label
+            ><select class="fc2" id="task-type-select">
+              <option>Summer</option>
+              <option>Winter</option>
+            </select>
+          </div>
+          <div class="fi">
+            <label class="fl">Due Date</label
+            ><input type="date" class="fc2" id="task-due-date" />
+          </div>
+          <div class="fi">
+            <label class="fl">Marks</label
+            ><input
+              type="number"
+              class="fc2"
+              id="task-marks"
+              placeholder="100"
+            />
+          </div>
+          <div class="fi">
+            <label class="fl">Status</label
+            ><select class="fc2" id="task-status-select">
+              <option>Active</option>
+              <option>Completed</option>
+              <option>Cancelled</option>
+            </select>
+          </div>
+          <div class="fi full">
+            <label class="fl">Instructions</label
+            ><textarea
+              class="fc2"
+              id="task-instructions"
+              rows="3"
+              placeholder="Task instructions..."
+            ></textarea>
+          </div>
+        </div>
+        <input type="hidden" id="task-id" />
+        <div class="mf">
+          <button class="btn btn-g" onclick="closeTaskModal()">Cancel</button
+          ><button class="btn btn-p" onclick="saveTsk()">
+            <i class="ti ti-check"></i>Save Task
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Overlay -->
+    <div class="mob-nav-overlay" id="mobNavOverlay" onclick="toggleMobNav()">
+      <div class="mob-nav-drawer" onclick="event.stopPropagation()">
+        <div class="mob-nav-head">
+          <div class="logo-box"><i class="ti ti-school"></i></div>
+          <div class="logo-name">EduMgmt</div>
+          <button class="mob-nav-close" onclick="toggleMobNav()" aria-label="Close">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+        <div class="mob-nav-body">
+          <div class="sb-sec">Main</div>
+          <div class="ni on" onclick="nav('dashboard', this); toggleMobNav();">
+            <i class="ti ti-layout-dashboard"></i>Dashboard
+          </div>
+          <div class="sb-sec">Academic</div>
+          <div class="ni" onclick="nav('students', this); toggleMobNav();">
+            <i class="ti ti-users"></i>Students
+          </div>
+          <div class="ni" onclick="nav('teachers', this); toggleMobNav();">
+            <i class="ti ti-user-star"></i>Teachers
+          </div>
+          <div class="ni" onclick="nav('classes', this); toggleMobNav();">
+            <i class="ti ti-building-community"></i>Classes & Sections
+          </div>
+          <div class="ni" onclick="nav('subjects', this); toggleMobNav();">
+            <i class="ti ti-book"></i>Subjects
+          </div>
+          <div class="ni" onclick="nav('schedule', this); toggleMobNav();">
+            <i class="ti ti-calendar-event"></i>Schedule
+          </div>
+          <div class="sb-sec">Records</div>
+          <div class="ni" onclick="nav('attendance', this); toggleMobNav();">
+            <i class="ti ti-clipboard-check"></i>Attendance
+          </div>
+          <div class="ni" onclick="nav('grades', this); toggleMobNav();">
+            <i class="ti ti-award"></i>Grades & Results
+          </div>
+          <div class="ni" onclick="nav('tasks', this); toggleMobNav();">
+            <i class="ti ti-clipboard-list"></i>Tasks & Assignments
+          </div>
+          <div class="ni" onclick="nav('finance', this); toggleMobNav();">
+            <i class="ti ti-cash"></i>Finance & Fees
+          </div>
+          <div class="sb-sec">Exam</div>
+          <div class="ni" onclick="nav('exammaker', this); toggleMobNav();">
+            <i class="ti ti-file-certificate"></i>Exam Maker
+          </div>
+          <div class="sb-sec">Admin</div>
+          <div class="ni" onclick="nav('announce', this); toggleMobNav();">
+            <i class="ti ti-speakerphone"></i>Announcements
+          </div>
+          <div class="ni" onclick="nav('library', this); toggleMobNav();">
+            <i class="ti ti-library"></i>Library
+          </div>
+          <div class="ni" onclick="nav('settings', this); toggleMobNav();">
+            <i class="ti ti-settings"></i>Settings
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+      <i></i><span class="tm" id="toast-msg"></span>
+    </div>
+    <script src="../js/api.js"></script>
+    <script src="../js/state.js"></script>
+    <script src="../js/ui.js"></script>
+    <!-- <script src="../js/nav.js"></script> -->
+    <script src="../js/pages/dashboard.js"></script>
+    <script src="../js/pages/students.js"></script>
+    <script src="../js/pages/parents.js"></script>
+    <script src="../js/pages/teachers.js"></script>
+    <script src="../js/pages/tasks.js"></script>
+    <!-- <script src="../js/main.js"></script> -->
+    <script src="../js/pages/fees.js"></script>
+    <script src="../js/nav.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/app.js"></script>
+  </body>
+</html>

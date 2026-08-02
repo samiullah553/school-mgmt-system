@@ -10,14 +10,22 @@ function renderTch(list) {
   tb.innerHTML = list
     .map(
       (t, i) => `<tr>
-    <td><div class="fc">${avHTML(t.fname + " " + t.lname, i + 2)}<div><div style="font-weight:500">${t.fname} ${t.lname}</div><div style="font-size:10px;color:var(--w40)">${t.email}</div></div></div></td>
+    <td><div class="fc">${avHTML(t.fname + " " + t.lname, i + 2)}<div><div style="font-weight:500">${t.fname} ${t.lname}</div><div style="font-size:10px;color:var(--w40)">${t.email}</div><div style="font-size:10px;color:var(--w60);margin-top:3px">Class: ${getTeacherClasses(t._id).join(', ')||'—'}</div></div></div></td>
     <td style="color:var(--gold);font-family:'Syne',sans-serif;font-weight:600">${t.empId}</td>
     <td>${t.department}</td>
-    <td><div style="display:flex;flex-wrap:wrap;gap:3px">${(Array.isArray(t.subjects) ? t.subjects : [t.subjects]).map((s) => `<span class="badge bp" style="font-size:9.5px">${s}</span>`).join("")}</div></td>
+    <td><div style="display:flex;flex-wrap:wrap;gap:3px">${(() => {
+      const assigned = DB.subjects.filter(sub => {
+        const tid = sub.teacherId && typeof sub.teacherId === 'object' ? (sub.teacherId._id || sub.teacherId.id) : sub.teacherId;
+        return tid === t._id;
+      }).map(sub => sub.name);
+      const subjects = assigned.length ? assigned : (Array.isArray(t.subjects) ? t.subjects : [t.subjects]).filter(Boolean);
+      return subjects.map((s) => `<span class="badge bp" style="font-size:9.5px">${s}</span>`).join("");
+    })()}</div></td>
     <td style="font-size:11.5px">${t.qualification}</td>
-    <td style="color:var(--green);font-weight:500">$${(t.monthlySalary || 0).toLocaleString()}</td>
+    <td style="color:var(--green);font-weight:500">${(t.monthlySalary || 0).toLocaleString()}</td>
     <td><span class="badge ${t.status === "Active" ? "bg" : t.status === "On Leave" ? "bo" : "br"}">${t.status}</span></td>
     <td><div style="display:flex;gap:4px">
+      <button class="btn btn-g btn-sm" onclick="openTeacherProfilePage('${t._id}')"><i class="ti ti-eye"></i></button>
       <button class="btn btn-g btn-sm" onclick="editTch('${t._id}')"><i class="ti ti-edit"></i></button>
       <button class="btn btn-d btn-sm" onclick="delTch('${t._id}')"><i class="ti ti-trash"></i></button>
     </div></td>
@@ -71,8 +79,16 @@ async function saveTch() {
   const fn = document.getElementById("tf-fn").value.trim(),
     ln = document.getElementById("tf-ln").value.trim(),
     eid = document.getElementById("tf-eid").value.trim();
+  const qual = document.getElementById("tf-qual").value.trim();
+  const contact = document.getElementById("tf-con").value.trim();
+  const email = document.getElementById("tf-em").value.trim();
+  const salaryValue = document.getElementById("tf-sal").value.trim();
   if (!fn || !ln || !eid) {
     toast("Fill required fields", "e");
+    return;
+  }
+  if (!qual || !contact || !email || !salaryValue) {
+    toast("Qualification, contact, email and salary are required", "e");
     return;
   }
   const id = document.getElementById("tf-id").value;
