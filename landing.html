@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Comprehensive School Management System - Streamline operations, enhance learning, manage finances efficiently">
+    <meta name="keywords" content="school management, education platform, attendance, finance, quran learning">
+    <title>eduManagement | Modern Education Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #1e3a5f;
+            --secondary-color: #0369a1;
+            --accent-color: #e11d48;
+            --dark-bg: #0f172a;
+            --light-bg: #f8fafc;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --border-color: #e2e8f0;
+            --success-color: #059669;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ===== NAVIGATION ===== */
+        nav {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            box-shadow: 0 4px 20px rgba(30, 58, 95, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            letter-spacing: -0.5px;
+        }
+
+        .logo::before {
+            content: "🎓";
+            font-size: 1.8rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-color);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: white;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-cta {
+            background: var(--accent-color);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .nav-cta::after {
+            display: none;
+        }
+
+        .nav-cta:hover {
+            background: #be123c;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(225, 29, 72, 0.3);
+        }
+
+        /* ===== HERO SECTION ===== */
+        .hero {
+            background: linear-gradient(135deg, var(--dark-bg) 0%, var(--primary-color) 100%);
+            color: white;
+            padding: 6rem 2rem;
+            text-align: center;
+        }
+
+        .hero-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary, .btn-secondary {
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .trial-btn {
+            border: none;
+            font-family: inherit;
+        }
+
+        .btn-primary:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border-color: white;
+        }
+
+        .btn-secondary:hover {
+            background: white;
+            color: var(--primary-color);
+        }
+
+        /* ===== FEATURES SECTION ===== */
+        .features {
+            padding: 5rem 2rem;
+            background: white;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        .section-header p {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .features-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            margin: 0 auto 1rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-dark);
+        }
+
+        .feature-card p {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* ===== HOW IT WORKS ===== */
+        .how-it-works {
+            padding: 5rem 2rem;
+            background: var(--light-bg);
+        }
+
+        .steps-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            counter-reset: step-counter;
+        }
+
+        .step {
+            position: relative;
+            padding-left: 4rem;
+        }
+
+        .step::before {
+            content: counter(step-counter);
+            counter-increment: step-counter;
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 50px;
+            height: 50px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        .step h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        .step p {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        /* ===== BENEFITS SECTION ===== */
+        .benefits {
+            padding: 5rem 2rem;
+            background: white;
+        }
+
+        .benefits-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .benefits-content h2 {
+            font-size: 2.2rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-dark);
+        }
+
+        .benefit-item {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .benefit-check {
+            width: 30px;
+            height: 30px;
+            background: var(--success-color);
+            border-radius: 50%;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-weight: 700;
+        }
+
+        .benefit-item p {
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        .benefits-image {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            height: 400px;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 4rem;
+        }
+
+        /* ===== PRICING SECTION ===== */
+        .pricing {
+            padding: 5rem 2rem;
+            background: white;
+        }
+
+        .pricing-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .pricing-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 0.75rem;
+            border: 2px solid var(--border-color);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pricing-card:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            transform: translateY(-10px);
+        }
+
+        .pricing-card.featured {
+            border-color: var(--accent-color);
+            background: linear-gradient(135deg, rgba(30, 58, 95, 0.05), rgba(3, 105, 161, 0.05));
+            transform: scale(1.05);
+        }
+
+        .pricing-badge {
+            background: var(--accent-color);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            width: fit-content;
+            margin-bottom: 1rem;
+        }
+
+        .pricing-card h3 {
+            font-size: 1.5rem;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .pricing-description {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .pricing-amount {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.25rem;
+        }
+
+        .pricing-period {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+        }
+
+        .pricing-features {
+            list-style: none;
+            margin-bottom: 2rem;
+            flex-grow: 1;
+        }
+
+        .pricing-features li {
+            padding: 0.75rem 0;
+            padding-left: 1.75rem;
+            color: var(--text-dark);
+            position: relative;
+            font-size: 0.95rem;
+        }
+
+        .pricing-features li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--success-color);
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .pricing-features li.unavailable {
+            color: var(--text-light);
+            opacity: 0.6;
+        }
+
+        .pricing-features li.unavailable::before {
+            content: "✗";
+            color: #e5e7eb;
+        }
+
+        .pricing-cta {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            text-decoration: none;
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .pricing-card:not(.featured) .pricing-cta {
+            background: var(--light-bg);
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .pricing-card:not(.featured) .pricing-cta:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .pricing-card.featured .pricing-cta {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .pricing-card.featured .pricing-cta:hover {
+            background: #be123c;
+        }
+
+        /* ===== MODULES SHOWCASE ===== */
+        .modules {
+            padding: 5rem 2rem;
+            background: var(--light-bg);
+        }
+
+        .modules-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .module-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            border-left: 4px solid var(--primary-color);
+            transition: all 0.3s ease;
+        }
+
+        .module-card:hover {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .module-card h3 {
+            font-size: 1.2rem;
+            color: var(--text-dark);
+            margin-bottom: 0.75rem;
+        }
+
+        .module-card p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        /* ===== TESTIMONIALS ===== */
+        .testimonials {
+            padding: 5rem 2rem;
+            background: white;
+        }
+
+        .testimonials-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .testimonial-card {
+            background: var(--light-bg);
+            padding: 2rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .stars {
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .testimonial-text {
+            color: var(--text-dark);
+            font-style: italic;
+            margin-bottom: 1rem;
+            line-height: 1.7;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .author-avatar {
+            width: 50px;
+            height: 50px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+        }
+
+        .author-info h4 {
+            color: var(--text-dark);
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .author-info p {
+            color: var(--text-light);
+            font-size: 0.85rem;
+        }
+
+        /* ===== CTA SECTION ===== */
+        .cta-section {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .cta-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .cta-section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .cta-section p {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+        }
+
+        /* ===== MODAL ===== */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 1rem;
+        }
+
+        .modal.open {
+            display: flex;
+        }
+
+        .modal-content {
+            width: min(560px, 100%);
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 20px 60px rgba(15, 23, 42, 0.35);
+            padding: 2rem;
+            position: relative;
+            border: 1px solid rgba(30, 58, 95, 0.08);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+        }
+
+        .modal-header h3 {
+            font-size: 1.6rem;
+            color: var(--text-dark);
+        }
+
+        .modal-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            background: linear-gradient(135deg, rgba(30, 58, 95, 0.08), rgba(3, 105, 161, 0.08));
+        }
+
+        .brand-mark {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .brand-copy {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-copy strong {
+            font-size: 1rem;
+            color: var(--text-dark);
+        }
+
+        .brand-copy span {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .close-modal {
+            border: none;
+            background: var(--light-bg);
+            color: var(--text-dark);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.4rem;
+        }
+
+        .modal-tabs {
+            display: flex;
+            gap: 0.5rem;
+            background: var(--light-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 0.35rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .modal-tab {
+            flex: 1;
+            border: none;
+            background: transparent;
+            color: var(--text-light);
+            font-weight: 600;
+            padding: 0.7rem 0.5rem;
+            border-radius: 0.6rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .modal-tab.active {
+            background: white;
+            color: var(--primary-color);
+            box-shadow: 0 5px 12px rgba(30, 58, 95, 0.08);
+        }
+
+        .trial-form {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .trial-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .field label {
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        .field input {
+            padding: 0.85rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 0.96rem;
+            outline: none;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .field input:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.08);
+        }
+
+        .field input.invalid {
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.08);
+        }
+
+        .field input.valid {
+            border-color: var(--success-color);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.08);
+        }
+
+        .form-note {
+            color: var(--text-light);
+            font-size: 0.85rem;
+            margin-top: -0.25rem;
+        }
+
+        .inline-link {
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .inline-link button {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .modal-submit {
+            margin-top: 0.5rem;
+            width: 100%;
+            border: none;
+            background: var(--accent-color);
+            color: white;
+            padding: 1rem 1.25rem;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .modal-submit:hover {
+            background: #be123c;
+        }
+
+        .status-message {
+            min-height: 24px;
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-top: 0.25rem;
+        }
+
+        .status-message.error {
+            color: #b91c1c;
+        }
+
+        .status-message.success {
+            color: var(--success-color);
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: var(--dark-bg);
+            color: white;
+            padding: 3rem 2rem;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h4 {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-section a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-section a:hover {
+            color: white;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 2rem;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .hero-cta {
+                flex-direction: column;
+            }
+
+            .btn-primary, .btn-secondary {
+                width: 100%;
+            }
+
+            .section-header h2 {
+                font-size: 1.8rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .benefits-container {
+                grid-template-columns: 1fr;
+            }
+
+            .benefits-image {
+                height: 250px;
+            }
+
+            .feature-card h3 {
+                font-size: 1.1rem;
+            }
+
+            .cta-section h2 {
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .pricing-card.featured {
+                transform: scale(1);
+            }
+
+            .pricing-card h3 {
+                font-size: 1.1rem;
+            }
+
+            .pricing-amount {
+                font-size: 1.8rem;
+            }
+            .nav-container {
+                padding: 1rem;
+            }
+
+            .nav-cta {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .hero {
+                padding: 3rem 1rem;
+            }
+
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+
+            .btn-primary, .btn-secondary {
+                padding: 0.75rem 1.5rem;
+            }
+
+            .features-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- NAVIGATION -->
+    <nav>
+        <div class="nav-container">
+            <a href="#" class="logo">eduManagement</a>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#how-it-works">How It Works</a></li>
+                <li><a href="#pricing">Pricing</a></li>
+                <li><a href="#modules">Modules</a></li>
+                <li><button type="button" class="nav-cta" data-open-login>Login</button></li>
+                <li><button type="button" class="nav-cta" data-open-trial>Get Started</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="hero-container">
+            <h1>Streamline Your School Operations</h1>
+            <p>Comprehensive management system designed for modern educational institutions. Manage students, teachers, finances, and academic progress all in one unified platform.</p>
+            <div class="hero-cta">
+                <a href="#contact" class="btn-primary">Start Free Trial</a>
+                <a href="#demo" class="btn-secondary">Watch Demo</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section class="features" id="features">
+        <div class="section-header">
+            <h2>Powerful Features</h2>
+            <p>Everything you need to run a successful school, all integrated into one platform</p>
+        </div>
+        <div class="features-container">
+            <div class="feature-card">
+                <div class="feature-icon">👥</div>
+                <h3>Student Management</h3>
+                <p>Complete student profiles, enrollment tracking, and academic history all organized in one secure location.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">✅</div>
+                <h3>Attendance Tracking</h3>
+                <p>Real-time attendance monitoring with automated reports and instant notifications to parents.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Grade Management</h3>
+                <p>Easy grade entry, progress tracking, and comprehensive reporting for academic performance analysis.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💰</div>
+                <h3>Finance & Billing</h3>
+                <p>Automated invoicing, payment tracking, fee schedules, and financial reports for schools.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📖</div>
+                <h3>Quran Learning</h3>
+                <p>Specialized Quranic learning management with progress tracking and hifz accountability tools.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🏠</div>
+                <h3>Hostel Management</h3>
+                <p>Complete hostel operations including room allocation, maintenance, and resident management.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📚</div>
+                <h3>Study Materials</h3>
+                <p>Centralized repository for course materials, assignments, and educational resources.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">👨‍🏫</div>
+                <h3>Teacher Portal</h3>
+                <p>Dedicated tools for lesson planning, grading, attendance marking, and parent communication.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="how-it-works" id="how-it-works">
+        <div class="section-header">
+            <h2>How It Works</h2>
+            <p>Get your school up and running in minutes</p>
+        </div>
+        <div class="steps-container">
+            <div class="step">
+                <h3>Setup Your School</h3>
+                <p>Register your institution and configure basic settings like classes, subjects, and fee structures.</p>
+            </div>
+            <div class="step">
+                <h3>Add Users & Data</h3>
+                <p>Import or manually add students, teachers, and staff members with their roles and permissions.</p>
+            </div>
+            <div class="step">
+                <h3>Start Managing</h3>
+                <p>Begin recording attendance, grades, fees, and other academic activities in real-time.</p>
+            </div>
+            <div class="step">
+                <h3>Generate Reports</h3>
+                <p>Access comprehensive analytics and reports to track performance and make informed decisions.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- BENEFITS SECTION -->
+    <section class="benefits" id="benefits">
+        <div class="benefits-container">
+            <div class="benefits-content">
+                <h2>Why Choose Us?</h2>
+                <div class="benefit-item">
+                    <div class="benefit-check">✓</div>
+                    <p>Save 40% time on administrative tasks</p>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-check">✓</div>
+                    <p>Improve parent-school communication</p>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-check">✓</div>
+                    <p>Reduce manual errors and paperwork</p>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-check">✓</div>
+                    <p>Real-time data analytics and insights</p>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-check">✓</div>
+                    <p>Secure cloud-based storage</p>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-check">✓</div>
+                    <p>24/7 customer support</p>
+                </div>
+            </div>
+            <div class="benefits-image">
+                📊
+            </div>
+        </div>
+    </section>
+
+    <!-- PRICING SECTION -->
+    <section class="pricing" id="pricing">
+        <div class="section-header">
+            <h2>Simple, Transparent Pricing</h2>
+            <p>Choose the perfect plan for your institution</p>
+        </div>
+        <div class="pricing-container">
+            <!-- Starter Plan -->
+            <div class="pricing-card">
+                <div class="pricing-badge">STARTER</div>
+                <h3>Starter</h3>
+                <p class="pricing-description">Perfect for small schools and institutions just getting started</p>
+                <div class="pricing-amount">$299</div>
+                <p class="pricing-period">per month</p>
+                <ul class="pricing-features">
+                    <li>Up to 500 students</li>
+                    <li>Basic student management</li>
+                    <li>Attendance tracking</li>
+                    <li>Grade management</li>
+                    <li>Basic reporting</li>
+                    <li class="unavailable">Advanced analytics</li>
+                    <li class="unavailable">Parent portal</li>
+                    <li class="unavailable">Hostel management</li>
+                </ul>
+                <a href="#contact" class="pricing-cta">Get Started</a>
+            </div>
+
+            <!-- Professional Plan (Featured) -->
+            <div class="pricing-card featured">
+                <div class="pricing-badge">MOST POPULAR</div>
+                <h3>Professional</h3>
+                <p class="pricing-description">Ideal for growing schools with comprehensive needs</p>
+                <div class="pricing-amount">$699</div>
+                <p class="pricing-period">per month</p>
+                <ul class="pricing-features">
+                    <li>Up to 2,000 students</li>
+                    <li>Complete student management</li>
+                    <li>Attendance & grades</li>
+                    <li>Financial management</li>
+                    <li>Advanced reporting</li>
+                    <li>Parent & teacher portals</li>
+                    <li>Study materials sharing</li>
+                    <li class="unavailable">Quran learning module</li>
+                </ul>
+                <a href="#contact" class="pricing-cta">Start Free Trial</a>
+            </div>
+
+            <!-- Enterprise Plan -->
+            <div class="pricing-card">
+                <div class="pricing-badge">ENTERPRISE</div>
+                <h3>Enterprise</h3>
+                <p class="pricing-description">Complete solution for large institutions and networks</p>
+                <div class="pricing-amount">$1,499</div>
+                <p class="pricing-period">per month</p>
+                <ul class="pricing-features">
+                    <li>Unlimited students</li>
+                    <li>All starter features</li>
+                    <li>All professional features</li>
+                    <li>Quran learning module</li>
+                    <li>Hostel management</li>
+                    <li>Advanced financial suite</li>
+                    <li>Custom integrations</li>
+                    <li>Priority 24/7 support</li>
+                </ul>
+                <a href="#contact" class="pricing-cta">Contact Sales</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODULES SHOWCASE -->
+    <section class="modules" id="modules">
+        <div class="section-header">
+            <h2>Core Modules</h2>
+            <p>All the tools you need, organized for efficiency</p>
+        </div>
+        <div class="modules-container">
+            <div class="module-card">
+                <h3>Academic Management</h3>
+                <p>Classes, timetables, subjects, grades, and study materials all in one place.</p>
+            </div>
+            <div class="module-card">
+                <h3>Student Affairs</h3>
+                <p>Complete student lifecycle management from enrollment to graduation.</p>
+            </div>
+            <div class="module-card">
+                <h3>Finance & Accounts</h3>
+                <p>Billing, payments, scholarships, and financial reporting with audit trails.</p>
+            </div>
+            <div class="module-card">
+                <h3>Parent Portal</h3>
+                <p>Allow parents to track attendance, grades, and communicate with teachers.</p>
+            </div>
+            <div class="module-card">
+                <h3>Task Management</h3>
+                <p>Assign and track homework, projects, and assignments efficiently.</p>
+            </div>
+            <div class="module-card">
+                <h3>Specialized Programs</h3>
+                <p>Quranic learning, hostel management, and advanced educational programs.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="testimonials" id="testimonials">
+        <div class="section-header">
+            <h2>What Schools Say About Us</h2>
+            <p>Trusted by hundreds of educational institutions worldwide</p>
+        </div>
+        <div class="testimonials-container">
+            <div class="testimonial-card">
+                <div class="stars">★★★★★</div>
+                <p class="testimonial-text">"This system has completely transformed how we manage our school. The automation alone has saved us hundreds of hours every year."</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">AK</div>
+                    <div class="author-info">
+                        <h4>Ahmed Khan</h4>
+                        <p>School Principal</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="stars">★★★★★</div>
+                <p class="testimonial-text">"Parents love the transparency and instant updates. Our student performance has improved significantly since implementation."</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">FM</div>
+                    <div class="author-info">
+                        <h4>Fatima Mohamed</h4>
+                        <p>Academic Director</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="stars">★★★★★</div>
+                <p class="testimonial-text">"The Quranic learning module is exceptional. It's specifically designed for Islamic schools, which is exactly what we needed."</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">MI</div>
+                    <div class="author-info">
+                        <h4>Mustafa Ibrahim</h4>
+                        <p>Islamic School Director</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA SECTION -->
+    <section class="cta-section" id="contact">
+        <div class="cta-container">
+            <h2>Ready to Transform Your School?</h2>
+            <p>Join hundreds of schools already using our system to streamline operations and improve student outcomes.</p>
+            <div class="hero-cta">
+                <button type="button" class="btn-primary trial-btn" data-open-trial>Contact Sales</button>
+                <button type="button" class="btn-secondary trial-btn" data-open-trial>Request Demo</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="modal" id="loginModal" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+            <div class="modal-header">
+                <h3 id="loginModalTitle">Welcome back</h3>
+                <button type="button" class="close-modal" data-close-login aria-label="Close login form">×</button>
+            </div>
+
+            <div class="modal-brand">
+                <div class="brand-mark">🎓</div>
+                <div class="brand-copy">
+                    <strong>eduManagement</strong>
+                    <span>School access portal</span>
+                </div>
+            </div>
+
+            <form id="loginForm" class="trial-form">
+                <div class="field">
+                    <label for="loginSchoolId">School ID</label>
+                    <input id="loginSchoolId" name="schoolId" type="text" placeholder="School ID or leave blank if using school code">
+                </div>
+
+                <div class="field">
+                    <label for="loginSchoolCode">School code</label>
+                    <input id="loginSchoolCode" name="schoolCode" type="text" placeholder="Optional if you already know your school ID">
+                </div>
+
+                <div class="field">
+                    <label for="loginEmail">Email</label>
+                    <input id="loginEmail" name="email" type="email" placeholder="admin@school.com" required>
+                </div>
+
+                <div class="field">
+                    <label for="loginPassword">Password</label>
+                    <input id="loginPassword" name="password" type="password" placeholder="Enter your password" required>
+                </div>
+
+                <button type="submit" class="modal-submit">Login to dashboard</button>
+                <div id="loginStatus" class="status-message" aria-live="polite"></div>
+                <div class="inline-link">
+                    Need an account? <button type="button" data-switch-to-trial>Start free trial</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="trialModal" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="trialModalTitle">
+            <div class="modal-header">
+                <h3 id="trialModalTitle">Start your free trial</h3>
+                <button type="button" class="close-modal" data-close-trial aria-label="Close signup form">×</button>
+            </div>
+
+            <div class="modal-brand">
+                <div class="brand-mark">🚀</div>
+                <div class="brand-copy">
+                    <strong>Get started</strong>
+                    <span>Create your school and admin account</span>
+                </div>
+            </div>
+
+            <form id="trialForm" class="trial-form">
+                <div class="trial-form-grid">
+                    <div class="field">
+                        <label for="trialSchoolName">School name</label>
+                        <input id="trialSchoolName" name="schoolName" type="text" placeholder="Green Valley Academy" required>
+                    </div>
+                    <div class="field">
+                        <label for="trialSchoolCode">School code</label>
+                        <input id="trialSchoolCode" name="schoolCode" type="text" placeholder="GVA" required>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="trialAdminName">Admin name</label>
+                    <input id="trialAdminName" name="adminName" type="text" placeholder="John Smith" required>
+                </div>
+
+                <div class="trial-form-grid">
+                    <div class="field">
+                        <label for="trialEmail">Work email</label>
+                        <input id="trialEmail" name="email" type="email" placeholder="admin@school.com" required>
+                    </div>
+                    <div class="field">
+                        <label for="trialPassword">Password</label>
+                        <input id="trialPassword" name="password" type="password" placeholder="Minimum 8 chars" minlength="8" required>
+                    </div>
+                </div>
+
+                <div class="form-note">Your school will be created automatically and the admin account will be registered.</div>
+                <button type="submit" class="modal-submit">Create free trial</button>
+                <div id="trialStatus" class="status-message" aria-live="polite"></div>
+                <div class="inline-link">
+                    Already have an account? <button type="button" data-switch-to-login>Log in</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-section">
+                <h4>🎓 eduManagement</h4>
+                <p style="color: rgba(255,255,255,0.7); margin-bottom: 1rem;">Comprehensive school management platform designed for modern educational institutions.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Product</h4>
+                <ul>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#modules">Modules</a></li>
+                    <li><a href="#pricing">Pricing</a></li>
+                    <li><a href="#security">Security</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Company</h4>
+                <ul>
+                    <li><a href="#about">About Us</a></li>
+                    <li><a href="#blog">Blog</a></li>
+                    <li><a href="#careers">Careers</a></li>
+                    <li><a href="#press">Press</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="#help">Help Center</a></li>
+                    <li><a href="#contact">Contact Us</a></li>
+                    <li><a href="#status">System Status</a></li>
+                    <li><a href="#privacy">Privacy Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 eduManagement. All rights reserved. | <a href="#privacy" style="color: rgba(255,255,255,0.7);">Privacy Policy</a> | <a href="#terms" style="color: rgba(255,255,255,0.7);">Terms of Service</a></p>
+        </div>
+    </footer>
+
+    <script>
+        const API_BASE = 'http://localhost:5001/api';
+
+        function redirectToDashboard() {
+            const dashboardUrl = 'html/index.html';
+            window.location.replace(dashboardUrl);
+        }
+
+        const existingToken = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token');
+        if (existingToken) {
+            redirectToDashboard();
+        }
+
+        const loginModal = document.getElementById('loginModal');
+        const trialModal = document.getElementById('trialModal');
+        const loginForm = document.getElementById('loginForm');
+        const trialForm = document.getElementById('trialForm');
+        const loginStatus = document.getElementById('loginStatus');
+        const trialStatus = document.getElementById('trialStatus');
+        const loginButtons = document.querySelectorAll('[data-open-login]');
+        const trialButtons = document.querySelectorAll('[data-open-trial]');
+
+        function showStatus(element, message, type) {
+            element.textContent = message;
+            element.className = `status-message ${type || ''}`.trim();
+        }
+
+        function setFieldValidity(input, isValid) {
+            input.classList.remove('valid', 'invalid');
+            if (input.value.trim() === '') return;
+            input.classList.add(isValid ? 'valid' : 'invalid');
+        }
+
+        function clearValidationState(form) {
+            form.querySelectorAll('input').forEach((input) => {
+                input.classList.remove('valid', 'invalid');
+            });
+        }
+
+        function openModal(modal) {
+            modal.classList.add('open');
+            modal.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeModal(modal) {
+            modal.classList.remove('open');
+            modal.setAttribute('aria-hidden', 'true');
+        }
+
+        function closeAllModals() {
+            closeModal(loginModal);
+            closeModal(trialModal);
+        }
+
+        function openLoginModal() {
+            closeModal(trialModal);
+            openModal(loginModal);
+            clearValidationState(loginForm);
+            showStatus(loginStatus, '', '');
+        }
+
+        function openTrialModal() {
+            closeModal(loginModal);
+            openModal(trialModal);
+            clearValidationState(trialForm);
+            showStatus(trialStatus, '', '');
+        }
+
+        loginButtons.forEach((button) => button.addEventListener('click', openLoginModal));
+        trialButtons.forEach((button) => button.addEventListener('click', openTrialModal));
+
+        document.querySelector('[data-close-login]').addEventListener('click', () => closeModal(loginModal));
+        document.querySelector('[data-close-trial]').addEventListener('click', () => closeModal(trialModal));
+        document.querySelector('[data-switch-to-trial]').addEventListener('click', openTrialModal);
+        document.querySelector('[data-switch-to-login]').addEventListener('click', openLoginModal);
+
+        loginModal.addEventListener('click', (event) => {
+            if (event.target === loginModal) closeModal(loginModal);
+        });
+
+        trialModal.addEventListener('click', (event) => {
+            if (event.target === trialModal) closeModal(trialModal);
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') closeAllModals();
+        });
+
+        loginForm.querySelectorAll('input').forEach((input) => {
+            input.addEventListener('input', () => setFieldValidity(input, input.checkValidity()));
+        });
+
+        trialForm.querySelectorAll('input').forEach((input) => {
+            input.addEventListener('input', () => setFieldValidity(input, input.checkValidity()));
+        });
+
+        async function createSchoolAndRegister(payload) {
+            const schoolRes = await fetch(`${API_BASE}/schools`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: payload.schoolName,
+                    code: payload.schoolCode
+                })
+            });
+
+            const schoolData = await schoolRes.json();
+            if (!schoolRes.ok) {
+                throw new Error(schoolData?.error || 'Could not create school');
+            }
+
+            const registerRes = await fetch(`${API_BASE}/auth/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: payload.email,
+                    password: payload.password,
+                    name: payload.adminName,
+                    role: 'admin',
+                    schoolId: schoolData._id || schoolData.id
+                })
+            });
+
+            const registerData = await registerRes.json();
+            if (!registerRes.ok) {
+                throw new Error(registerData?.error || 'Registration failed');
+            }
+
+            return registerData;
+        }
+
+        async function loginToDashboard(payload) {
+            const requestBody = {
+                email: payload.email,
+                password: payload.password
+            };
+
+            if (payload.schoolId) requestBody.schoolId = payload.schoolId;
+            if (payload.schoolCode) requestBody.schoolCode = payload.schoolCode;
+
+            const res = await fetch(`${API_BASE}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(requestBody)
+            });
+
+            const data = await res.json();
+            if (!res.ok) {
+                throw new Error(data?.error || 'Login failed');
+            }
+
+            return data;
+        }
+
+        loginForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const payload = {
+                schoolId: document.getElementById('loginSchoolId').value.trim(),
+                schoolCode: document.getElementById('loginSchoolCode').value.trim(),
+                email: document.getElementById('loginEmail').value.trim(),
+                password: document.getElementById('loginPassword').value
+            };
+
+            if (!payload.email || !payload.password) {
+                showStatus(loginStatus, 'Email and password are required.', 'error');
+                return;
+            }
+
+            if (!payload.schoolId && !payload.schoolCode) {
+                showStatus(loginStatus, 'Please enter your School ID or School Code.', 'error');
+                return;
+            }
+
+            try {
+                showStatus(loginStatus, 'Signing you in...', '');
+                const result = await loginToDashboard(payload);
+
+                if (result?.token) {
+                    localStorage.setItem('auth_token', result.token);
+                    localStorage.setItem('auth_user', JSON.stringify(result.user));
+                    showStatus(loginStatus, 'Login successful. Redirecting...', 'success');
+                    setTimeout(() => {
+                        redirectToDashboard();
+                    }, 800);
+                    return;
+                }
+
+                throw new Error('No access token returned');
+            } catch (error) {
+                showStatus(loginStatus, error.message || 'Unable to log in. Please try again.', 'error');
+            }
+        });
+
+        trialForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const payload = {
+                schoolName: document.getElementById('trialSchoolName').value.trim(),
+                schoolCode: document.getElementById('trialSchoolCode').value.trim(),
+                adminName: document.getElementById('trialAdminName').value.trim(),
+                email: document.getElementById('trialEmail').value.trim(),
+                password: document.getElementById('trialPassword').value
+            };
+
+            if (!payload.schoolName || !payload.schoolCode || !payload.adminName || !payload.email || !payload.password) {
+                showStatus(trialStatus, 'Please complete all fields before continuing.', 'error');
+                return;
+            }
+
+            if (payload.password.length < 8) {
+                showStatus(trialStatus, 'Password must be at least 8 characters long.', 'error');
+                return;
+            }
+
+            try {
+                showStatus(trialStatus, 'Creating your school and admin account...', '');
+                const result = await createSchoolAndRegister(payload);
+
+                if (result?.token) {
+                    localStorage.setItem('auth_token', result.token);
+                    localStorage.setItem('auth_user', JSON.stringify(result.user));
+                    showStatus(trialStatus, 'Trial created successfully! Redirecting to the dashboard...', 'success');
+                    setTimeout(() => {
+                        redirectToDashboard();
+                    }, 900);
+                    return;
+                }
+
+                throw new Error('No token returned by backend');
+            } catch (error) {
+                showStatus(trialStatus, error.message || 'Unable to create trial account.', 'error');
+            }
+        });
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Add scroll animation for cards
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.feature-card, .module-card, .testimonial-card, .step').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>

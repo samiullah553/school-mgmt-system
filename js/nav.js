@@ -11,6 +11,8 @@ const ptitles = {
   teacher: ["Teacher Profile", "View individual teacher details"],
   classes: ["Classes & Sections", "Manage classes"],
   subjects: ["Subjects", "Curriculum"],
+  studyhub: ["Study Hub", "Learning resources"],
+  quran: ["Quran Learning", "Learn Quran online"],
   schedule: ["Schedule", "Weekly timetable"],
   attendance: ["Attendance", "Mark & track"],
   grades: ["Grades & Results", "Academic performance"],
@@ -23,7 +25,57 @@ const ptitles = {
   settings: ["Settings", "System configuration"],
 };
 let curPage = "dashboard";
+function getCurrentRole() {
+  const role = (window.AUTH && AUTH.user && AUTH.user.role) || 'guest';
+  return String(role || '').toLowerCase();
+}
+function isRole(role, expected) {
+  return String(role || '').toLowerCase() === String(expected || '').toLowerCase();
+}
+function getAllowedPages(role) {
+  return window.roleAccess && typeof window.roleAccess.getAllowedPages === 'function'
+    ? window.roleAccess.getAllowedPages(role)
+    : [];
+}
+function hasPageAccess(page, role) {
+  return window.roleAccess && typeof window.roleAccess.hasPageAccess === 'function'
+    ? window.roleAccess.hasPageAccess(page, role)
+    : false;
+}
+function applyRoleAccess() {
+  const role = getCurrentRole();
+  const allowed = new Set(getAllowedPages(role));
+  document.querySelectorAll('.ni').forEach((n) => {
+    const onclick = n.getAttribute('onclick') || '';
+    const match = onclick.match(/nav\('([^']+)'/);
+    const page = match ? match[1] : '';
+    const shouldShow = allowed.has(page) || page === 'auth';
+    n.style.display = shouldShow ? '' : 'none';
+  });
+  document.body.classList.toggle('role-restricted', !isRole(role, 'admin'));
+}
 function nav(page, el) {
+  applyRoleAccess();
+  const role = getCurrentRole();
+  // If user navigates to Quran Learning, ensure they are enrolled first.
+  if (page === 'quran') {
+    const role = getCurrentRole();
+    // Allow admins and teachers to access Quran without enrollment
+    if (!['admin','teacher'].includes(role)) {
+      const enrolledFlag = (window.AUTH && AUTH.user && AUTH.user.enrolledQuran) || localStorage.getItem('quranEnrolled') === 'true';
+      if (!enrolledFlag) {
+        // Open enrollment form in a new tab and do not navigate to the quran page.
+        window.open('enrollment_form.html', '_blank', 'noopener');
+        toast('You need to enroll before accessing Quran Learning.', 'i');
+        return;
+      }
+    }
+  }
+  if (!hasPageAccess(page, role) && page !== 'auth') {
+    toast('Access denied for this role.', 'e');
+    page = 'dashboard';
+    el = document.querySelector(".ni[onclick*='dashboard']");
+  }
   document.querySelectorAll(".page").forEach((p) => p.classList.remove("on"));
   document.querySelectorAll(".ni").forEach((n) => n.classList.remove("on"));
   const authMode = page === 'auth';
@@ -47,6 +99,7 @@ function nav(page, el) {
   renderPage(page);
 }
 function renderPage(p) {
+  console.log('renderPage: rendering', p);
   ({
     auth: renderAuth,
     dashboard: renderDash,
@@ -66,16 +119,14 @@ function renderPage(p) {
     exammaker: renderEM,
     announce: renderAnn,
     library: renderLib,
+    studyhub: renderStudyHub,
+    quran: renderQuran,
     hostel: renderHostel,
   })[p]?.();
 }
 
 function renderAuth() {
   // no dynamic content needed for the auth form yet
-}
-
-function renderHostel() {
-  // Placeholder page for future hostel management features.
 }
 
 function toggleMobNav() {

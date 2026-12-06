@@ -48,7 +48,10 @@ function isAuthenticated() {
 // Shared application state and API-backed data loading.
 const DB = {
   students:[], teachers:[], parents:[], classes:[], subjects:[], timetables:[], tasks:[],
-  attendance:{}, attendanceTemplates:[], grades:[], invoices:[], payments:[], announcements:[], library:[],
+  attendance:{}, attendanceTemplates:[], grades:[], invoices:[], payments:[], announcements:[], library:[], hostelRooms:[],
+    studyMaterials:[],
+  quranCourses: [],
+  quranEnrollments: [],
   settings:{ name:'EduNexus Academy', principal:'Dr. Sarah Johnson', phone:'+1 555-0100', address:'123 Education Blvd' }
 };
 // meta for paginated collections
@@ -56,6 +59,13 @@ DB.meta = { students: { page:1, limit:25, total:0, totalPages:1 } };
 
 const _save = () => { /* persistence disabled; API is source of truth */ };
 
+const normalizeStudyMaterial = m => {
+  if(!m) return m;
+  if(m._id && !m.id) m.id = m._id;
+  if(m.id && !m._id) m._id = m.id;
+  return m;
+};
+const normalizeStudyMaterials = arr => Array.isArray(arr) ? arr.map(normalizeStudyMaterial) : [];
 const normalizeStudent = s => {
   if(!s) return s;
   if(s._id && !s.id) s.id = s._id;
@@ -141,6 +151,14 @@ const normalizeTask = tk => {
 };
 const normalizeTasks = arr => Array.isArray(arr) ? arr.map(normalizeTask) : [];
 
+const normalizeHostelRoom = room => {
+  if (!room) return room;
+  if (room._id && !room.id) room.id = room._id;
+  if (room.id && !room._id) room._id = room.id;
+  return room;
+};
+const normalizeHostelRooms = arr => Array.isArray(arr) ? arr.map(normalizeHostelRoom) : [];
+
 const normalizeAttendanceTemplate = t => {
   if (!t) return t;
   if (t._id && !t.id) t.id = t._id;
@@ -171,8 +189,12 @@ async function loadParents() {
   console.log('[STATE] calling loadParents');
   const data = await _apiCall('/parents');
   console.log('[STATE] loadParents received', data);
-  if (data && Array.isArray(data.data)) {
-    DB.parents = normalizeParents(data.data);
+  // Unwrap shapes like { success:true, data: { data: [...] } }
+  const payload = data && data.data ? data.data : data;
+  if (payload && Array.isArray(payload.data)) {
+    DB.parents = normalizeParents(payload.data);
+  } else if (Array.isArray(payload)) {
+    DB.parents = normalizeParents(payload);
   } else if (Array.isArray(data)) {
     DB.parents = normalizeParents(data);
   } else {
@@ -200,13 +222,15 @@ async function loadStudents() {
 
   const data = await _apiCall(`/students?${qs.toString()}`);
   console.log('[STATE] loadStudents received', data);
-  if(data && data.data) {
-    DB.students = normalizeStudents(data.data);
-    DB.meta.students = { page: data.page || page, limit: data.limit || limit, total: data.total || 0, totalPages: data.totalPages || 1 };
-    console.log('[STATE] loaded students', DB.students.length, 'total', DB.meta.students.total);
-  } else if (Array.isArray(data)) {
-    // backward compatibility: server returned array
-    DB.students = normalizeStudents(data);
+  // Unwrap response shapes: support { success:true, data: { data: [...] , page,... } }
+  const payload = data && data.data ? data.data : data;
+  if (payload && payload.data && Array.isArray(payload.data)) {
+    DB.students = normalizeStudents(payload.data);
+    DB.meta.students = { page: payload.page || page, limit: payload.limit || limit, total: payload.total || 0, totalPages: payload.totalPages || 1 };
+    console.log('[STATE] loaded students (paginated)', DB.students.length, 'total', DB.meta.students.total);
+  } else if (Array.isArray(payload)) {
+    // legacy: server returned array directly
+    DB.students = normalizeStudents(payload);
     DB.meta.students = { page:1, limit:DB.students.length, total:DB.students.length, totalPages:1 };
     console.log('[STATE] loaded students (legacy-array)', DB.students.length);
   } else {
@@ -227,6 +251,73 @@ async function loadSubjects() {
   console.log('[STATE] loadSubjects received', data);
   if(Array.isArray(data)) DB.subjects = normalizeSubjects(data);
 }
+
+async function loadStudyMaterials() {
+  console.log('[STATE] calling loadStudyMaterials');
+  const data = await _apiCall('/study-materials');
+  console.log('[STATE] loadStudyMaterials received', data);
+  const payload = data && data.data ? data.data : data;
+  if (payload && payload.data && Array.isArray(payload.data)) {
+    DB.studyMaterials = normalizeStudyMaterials(payload.data);
+  } else if (Array.isArray(payload)) {
+    DB.studyMaterials = normalizeStudyMaterials(payload);
+  } else {
+    DB.studyMaterials = [];
+  }
+}
+
+async function loadQuranCourses() {
+  console.log('[STATE] calling loadQuranCourses');
+  const schoolCode = AUTH.user?.school?.code ||
+    localStorage.getItem('school_code') ||
+    new URLSearchParams(window.location.search).get('schoolCode');
+  let data = null;
+  if (isAuthenticated()) {
+    data = await _apiCall('/quran/courses', 'GET', null, { skipAuthRedirect: true });
+  } else if (schoolCode) {
+    data = await _apiCall(`/quran/public/courses?schoolCode=${encodeURIComponent(schoolCode)}`);
+  }
+  const items = data?.data?.items || data?.data;
+  DB.quranCourses = Array.isArray(items) ? items : [];
+  // load enrollments for current user if authenticated
+  try {
+    if (isAuthenticated()) {
+      await loadQuranEnrollments();
+    }
+  } catch (e) { /* ignore */ }
+}
+
+async function loadQuranEnrollments() {
+  console.log('[STATE] calling loadQuranEnrollments');
+  // Avoid calling enrollments endpoint when no auth token is present
+  const token = window.AUTH?.token || localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token');
+  if (!token) {
+    DB.quranEnrollments = [];
+    return DB.quranEnrollments;
+  }
+
+  const data = await _apiCall('/quran/enrollments/my', 'GET', null, { skipAuthRedirect: true });
+  console.log('[STATE] loadQuranEnrollments received', data);
+  if (!data) {
+    DB.quranEnrollments = [];
+    return DB.quranEnrollments;
+  }
+  if (data && data.data && Array.isArray(data.data)) {
+    DB.quranEnrollments = data.data.map(e => e.course ? (e.course._id || e.course.id || e.course) : (e.courseId || e.course));
+  } else if (Array.isArray(data)) {
+    DB.quranEnrollments = data.map(e => e.course ? (e.course._id || e.course.id || e.course) : (e.courseId || e.course));
+  } else {
+    DB.quranEnrollments = [];
+  }
+  return DB.quranEnrollments;
+}
+
+function isEnrolledInCourse(courseId){
+  if(!courseId) return false;
+  if(Array.isArray(DB.quranEnrollments) && DB.quranEnrollments.length) return DB.quranEnrollments.some(c => (c==courseId) || (c._id && c._id==courseId) || (c.id && c.id==courseId));
+  return false;
+}
+window.isEnrolledInCourse = isEnrolledInCourse;
 
 async function loadTimetables() {
   console.log('[STATE] calling loadTimetables');
@@ -279,6 +370,17 @@ async function loadGrades() {
   }
 }
 
+async function loadHostelRooms() {
+  console.log('[STATE] calling loadHostelRooms');
+  const data = await _apiCall('/hostel/rooms');
+  console.log('[STATE] loadHostelRooms received', data);
+  if (Array.isArray(data)) {
+    DB.hostelRooms = normalizeHostelRooms(data);
+  } else {
+    DB.hostelRooms = [];
+  }
+}
+
 async function _load() {
   console.log('[STATE] _load start');
   try { localStorage.removeItem('enx_db'); } catch(e){}
@@ -287,8 +389,10 @@ async function _load() {
   await loadTeachers();
   await loadClasses();
   await loadSubjects();
+  await loadStudyMaterials();
   await loadTimetables();
   await loadTasks();
   await loadGrades();
+  await loadHostelRooms();
   console.log('[STATE] _load complete');
 }

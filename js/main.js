@@ -71,7 +71,7 @@ async function submitCreateSchool(ev) {
     document.getElementById('register-name').value = '';
     document.getElementById('register-email').value = '';
     document.getElementById('register-password').value = '';
-    document.getElementById('register-role').value = 'student';
+    document.getElementById('register-role').value = 'admin';
     document.getElementById('create-name').value = '';
     document.getElementById('create-code').value = '';
     
@@ -929,12 +929,15 @@ function loadSampleQuestionsForClass(classId){
 }
 
 // ── Render Exam Maker page ──
-function renderEM(){
-  // Always show builder (no longer hidden)
-  // Populate class select
+async function renderEM(){
+  await ensureClassesLoaded();
+  await loadSubjects();
+
   const cs=document.getElementById('em-cls');
-  cs.innerHTML='<option value="">Select Class</option>'+DB.classes.map(c=>`<option value="${c.id}">${c.name}-${c.section}</option>`).join('');
-  // Initialize subject select
+  if(cs){
+    cs.innerHTML='<option value="">Select Class</option>'+DB.classes.map(c=>`<option value="${c._id || c.id}">${c.name}-${c.section}</option>`).join('');
+  }
+
   updateSubjectsByClass();
   document.getElementById('em-date').value=_today();
   
@@ -944,31 +947,160 @@ function renderEM(){
     switchLv(first);
     updSummary();
   }
+  loadExamDrafts();
+}
+
+async function loadExamDrafts(){
+  const clsId=document.getElementById('em-cls')?.value;
+  const subjId=document.getElementById('em-subj')?.value;
+  const list=document.getElementById('em-drafts-list');
+  if(!list) return;
+
+  if(!clsId || !subjId){
+    list.innerHTML='<div class="empty"><p>Select a class and subject to view saved drafts</p></div>';
+    return;
+  }
+
+  const qs=new URLSearchParams();
+  qs.set('classId', clsId);
+  qs.set('subjectId', subjId);
+  const exams = await _apiCall(`/exams?${qs.toString()}`);
+
+  if(!Array.isArray(exams) || !exams.length){
+    list.innerHTML='<div class="empty"><p>No saved drafts</p></div>';
+    return;
+  }
+
+  list.innerHTML = exams.slice(0, 5).map(exam => `
+    <div class="card" style="margin:0;padding:10px">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap">
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700">${exam.title || 'Untitled exam'}</div>
+          <div style="font-size:11px;color:var(--w40)">${exam.totalMarks || 0} marks · ${new Date(exam.date || exam.createdAt).toLocaleDateString()}</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-g btn-sm" onclick="loadExamDraft('${exam._id}')">Load</button>
+          <button class="btn btn-d btn-sm" onclick="deleteExamDraft('${exam._id}')">Delete</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function loadExamDraft(examId){
+  const exam = await _apiCall(`/exams/${examId}`);
+  if(!exam) return;
+
+  document.getElementById('em-ttl').value = exam.title || '';
+  document.getElementById('em-cls').value = exam.classId && (exam.classId._id || exam.classId) || '';
+  document.getElementById('em-subj').value = exam.subjectId && (exam.subjectId._id || exam.subjectId) || '';
+  document.getElementById('em-date').value = exam.date ? new Date(exam.date).toISOString().split('T')[0] : _today();
+  document.getElementById('em-dur').value = exam.duration || '';
+  document.getElementById('em-marks').value = exam.totalMarks || 0;
+
+  const selectedMap = {};
+  (exam.questions || []).forEach((q, idx) => {
+    const id = q.questionId && (q.questionId._id || q.questionId);
+    if(id){ selectedMap[id] = Number(q.marks) || 1; }
+  });
+
+  SELECTED = selectedMap;
+  const bank = BANKS.easy || BANKS.medium || BANKS.hard;
+  if(bank){
+    Object.values(BANKS).forEach(b => {
+      if(!b) return;
+      ['mcq','short','long'].forEach(type => {
+        (b.questions?.[type] || []).forEach(q => {
+          const qid = q._id || q.id;
+          const c = document.getElementById('qc-' + qid);
+          if(c) c.classList.toggle('sel', !!SELECTED[qid]);
+        });
+      });
+    });
+  }
+  updSummary();
+  toast('Exam draft loaded');
+}
+
+async function deleteExamDraft(examId){
+  if(!confirm('Delete this saved exam draft?')) return;
+  const res = await _apiCall(`/exams/${examId}`, 'DELETE');
+  if(res && res.deleted){
+    toast('Draft deleted');
+    loadExamDrafts();
+  }
+}
+
+function saveExamDraft(){
+  const title = document.getElementById('em-ttl').value.trim();
+  const classId = document.getElementById('em-cls').value;
+  const subjectId = document.getElementById('em-subj').value;
+  if(!title){ toast('Enter an exam title first','e'); return; }
+  if(!classId || !subjectId){ toast('Select a class and subject first','e'); return; }
+
+  const all = _allSelected();
+  if(!all.length){ toast('Select at least one question before saving the draft','e'); return; }
+
+  const selectedChapters = Array.from(document.getElementById('em-chap')?.options || []).filter(opt => opt.selected).map(opt => opt.value);
+  const questionCounts = {
+    mcq: all.filter(q => q.qtype === 'mcq').length,
+    short: all.filter(q => q.qtype === 'short').length,
+    long: all.filter(q => q.qtype === 'long').length
+  };
+
+  const payload = {
+    title,
+    classId,
+    subjectId,
+    chapters: selectedChapters,
+    date: document.getElementById('em-date').value || _today(),
+    duration: document.getElementById('em-dur').value || '2 Hours',
+    totalMarks: Number(document.getElementById('em-marks').value || 0),
+    status: 'draft',
+    questionCounts,
+    questions: all.map((q, index) => ({
+      questionId: q._id || q.id,
+      type: q.qtype,
+      difficulty: q.difficulty || 'medium',
+      marks: Number(q.marks) || 1,
+      chapter: q.chapter || '',
+      topic: q.topic || '',
+      order: index + 1
+    })),
+    instructions: ['Answer all questions carefully.', 'Show complete working for short and long questions.']
+  };
+
+  _apiCall('/exams', 'POST', payload).then((result) => {
+    if(result && result._id){
+      toast('Exam draft saved');
+      loadExamDrafts();
+    }
+  });
 }
 
 // ── Update subjects based on selected class & auto-load questions ──
-function updateSubjectsByClass(){
+async function updateSubjectsByClass(){
+  await ensureClassesLoaded();
+  await loadSubjects();
+
   const clsId=document.getElementById('em-cls').value;
   const subjSelect=document.getElementById('em-subj');
   let subjects=[];
 
   if(clsId){
-    const cls=getCls(clsId);
+    const cls = DB.classes.find(c => (c._id || c.id) == clsId);
     if(cls){
-      // Subjects may include class associations in classIds; normalize and filter by class id
-      subjects = DB.subjects.filter(s=>{
-        if(!s.classIds) return false;
-        return s.classIds.some(ci => (ci.id||ci._id||ci) == clsId);
+      subjects = DB.subjects.filter(s => {
+        if(!Array.isArray(s.classIds)) return false;
+        return s.classIds.some(ci => String(ci && (ci._id || ci.id || ci)) === String(clsId));
       });
-      // Auto-load questions for this class (async)
       loadClassQuestions(clsId);
     }
   } else {
     subjects=DB.subjects;
   }
 
-  // Use subject id as option value so we can call chapters endpoint
-  subjSelect.innerHTML = '<option value="">All Subjects</option>' + subjects.map(s=>`<option value="${s.id || s._id}">${s.name}</option>`).join('');
+  subjSelect.innerHTML = '<option value="">All Subjects</option>' + subjects.map(s=>`<option value="${s._id || s.id}">${s.name}</option>`).join('');
   updateChaptersBySubject();
 }
 
@@ -1007,6 +1139,86 @@ function updateChaptersBySubject(){
   })();
 }
 
+function getBlueprintMix(){
+  const easy = parseInt(document.getElementById('em-easy-pct')?.value || '40', 10) || 40;
+  const medium = parseInt(document.getElementById('em-medium-pct')?.value || '40', 10) || 40;
+  const hard = parseInt(document.getElementById('em-hard-pct')?.value || '20', 10) || 20;
+  const total = easy + medium + hard;
+  return total > 0 ? { easy: easy / total, medium: medium / total, hard: hard / total } : { easy: 0.4, medium: 0.4, hard: 0.2 };
+}
+
+function distributeTargetByDifficulty(typeNeed, weights){
+  const plan = { easy: 0, medium: 0, hard: 0 };
+  if (!typeNeed) return plan;
+
+  let remaining = typeNeed;
+  const order = ['easy', 'medium', 'hard'];
+  order.forEach((level) => {
+    const raw = typeNeed * (weights[level] || 0);
+    const assigned = Math.floor(raw);
+    plan[level] = assigned;
+    remaining -= assigned;
+  });
+
+  let i = 0;
+  while (remaining > 0) {
+    const level = order[i % order.length];
+    plan[level] += 1;
+    remaining -= 1;
+    i += 1;
+  }
+
+  return plan;
+}
+
+function shuffleArray(arr){
+  const copy = [...arr];
+  for(let i = copy.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function selectBalancedQuestions(levelPool, type, need, weights){
+  if (need <= 0 || !type) return [];
+
+  const plan = distributeTargetByDifficulty(need, weights);
+  const selected = [];
+  const selectedIds = new Set();
+
+  ['easy', 'medium', 'hard'].forEach((level) => {
+    const pool = (levelPool[level]?.[type]) || [];
+    const picks = shuffleArray(pool).slice(0, plan[level]);
+    picks.forEach((q) => {
+      const key = q._id || q.id;
+      if (!key || selectedIds.has(key)) return;
+      selectedIds.add(key);
+      selected.push(q);
+    });
+  });
+
+  const remaining = need - selected.length;
+  if (remaining > 0) {
+    const fallbackPool = ['easy', 'medium', 'hard']
+      .flatMap((level) => (levelPool[level]?.[type] || []))
+      .filter((q) => {
+        const key = q._id || q.id;
+        return !selectedIds.has(key);
+      });
+
+    const extra = shuffleArray(fallbackPool).slice(0, remaining);
+    extra.forEach((q) => {
+      const key = q._id || q.id;
+      if (!key || selectedIds.has(key)) return;
+      selectedIds.add(key);
+      selected.push(q);
+    });
+  }
+
+  return selected;
+}
+
 // ── Auto-select questions based on counts ──
 function autoSelectQuestions(){
   (async ()=>{
@@ -1019,11 +1231,9 @@ function autoSelectQuestions(){
     if(!mcqNeeded && !sqNeeded && !lqNeeded){toast('Enter number of questions needed','e');return;}
     if(!clsId){toast('Select a class first','e');return;}
 
-    // Get selected chapters
     const chapSelect=document.getElementById('em-chap');
-    const selectedChapters=Array.from(chapSelect.options).filter(opt=>opt.selected).map(opt=>opt.value);
+    const selectedChapters=Array.from(chapSelect?.options || []).filter(opt=>opt.selected).map(opt=>opt.value);
 
-    // Fetch matching questions from backend (class + optional subject)
     const qs = new URLSearchParams();
     qs.set('classId', clsId);
     if(subjVal) qs.set('subjectId', subjVal);
@@ -1033,57 +1243,48 @@ function autoSelectQuestions(){
       return;
     }
 
-    // Filter by chapters if any selected
     const filtered = data.filter(q=>{
       if(selectedChapters.length===0) return true;
       return q.chapter && selectedChapters.includes(q.chapter);
     });
 
-    // Group by type
-    const pool = { mcq:[], short:[], long:[] };
+    const allByLevel = { easy:{mcq:[],short:[],long:[]}, medium:{mcq:[],short:[],long:[]}, hard:{mcq:[],short:[],long:[]} };
     filtered.forEach(q=>{
-      const t = (q.type||'mcq').toLowerCase();
-      if(pool[t]) pool[t].push(q);
+      const lvl = (q.difficulty||'easy').toString().toLowerCase();
+      const typ = (q.type||'mcq').toString().toLowerCase();
+      if(!allByLevel[lvl]) allByLevel[lvl] = { mcq:[], short:[], long:[] };
+      if(!allByLevel[lvl][typ]) allByLevel[lvl][typ] = [];
+      allByLevel[lvl][typ].push(q);
+    });
+    BANKS = { easy:null, medium:null, hard:null };
+    Object.entries(allByLevel).forEach(([level,types])=>{ BANKS[level] = { level, questions: types }; });
+
+    const weights = getBlueprintMix();
+    SELECTED = {};
+
+    const typeNeeds = { mcq: mcqNeeded, short: sqNeeded, long: lqNeeded };
+    const selectedCounts = { mcq: 0, short: 0, long: 0 };
+    const shortfalls = [];
+
+    ['mcq', 'short', 'long'].forEach((type) => {
+      const picks = selectBalancedQuestions(allByLevel, type, typeNeeds[type], weights);
+      picks.forEach((q) => {
+        SELECTED[q._id || q.id] = q.marks || 1;
+      });
+      selectedCounts[type] = picks.length;
+      if (picks.length < typeNeeds[type]) {
+        shortfalls.push(`${type.toUpperCase()}: requested ${typeNeeds[type]}, available ${picks.length}`);
+      }
     });
 
-      // Also refresh BANKS structure so UI can render selected question details
-      const allByLevel = { easy:{mcq:[],short:[],long:[]}, medium:{mcq:[],short:[],long:[]}, hard:{mcq:[],short:[],long:[]} };
-      filtered.forEach(q=>{
-        const lvl = (q.difficulty||'easy').toString().toLowerCase();
-        const typ = (q.type||'mcq').toString().toLowerCase();
-        if(!allByLevel[lvl]) allByLevel[lvl] = { mcq:[], short:[], long:[] };
-        if(!allByLevel[lvl][typ]) allByLevel[lvl][typ] = [];
-        allByLevel[lvl][typ].push(q);
-      });
-      BANKS = { easy:null, medium:null, hard:null };
-      Object.entries(allByLevel).forEach(([level,types])=>{ BANKS[level] = { level, questions: types }; });
-
-    // Shuffle helper
-    const shuffle = arr=>{ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]];} return arr; };
-
-    // Clear previous
-    SELECTED = {};
-    const selectedSummary = [];
-
-    const trySelect = (arr, need, label) => {
-      if(need<=0) return 0;
-      if(!arr || arr.length===0) return 0;
-      const pick = shuffle([...arr]).slice(0, need);
-      pick.forEach(q=>{ SELECTED[q._id || q.id] = q.marks || 1; });
-      return pick.length;
-    };
-
-    const mcqSel = trySelect(pool.mcq, mcqNeeded, 'MCQ');
-    const sqSel = trySelect(pool.short, sqNeeded, 'Short');
-    const lqSel = trySelect(pool.long, lqNeeded, 'Long');
-
-    if(mcqSel < mcqNeeded || sqSel < sqNeeded || lqSel < lqNeeded){
-      toast(`Warning: Selected available questions. Requested MCQ:${mcqNeeded} got ${mcqSel}, Short:${sqNeeded} got ${sqSel}, Long:${lqNeeded} got ${lqSel}`,'w');
+    if (shortfalls.length) {
+      toast(`Blueprint warning: ${shortfalls.join(' · ')}`,'w');
     } else {
-      toast('✓ Auto-selected questions from server');
+      toast('✓ Auto-selected a balanced exam blueprint from the available question bank');
     }
 
     updSummary();
+    loadExamDrafts();
     switchLv('easy');
   })();
 }
@@ -1300,10 +1501,10 @@ function openQuestionManager(){
   const subjSel = document.getElementById('qm-subject');
   const subjIdSel = document.getElementById('qm-subject-id');
 
-  clsSel.innerHTML = '<option value="">Select Class</option>' + DB.classes.map(c=>`<option value="${c.id}">${c.name}-${c.section}</option>`).join('');
-  clsIdSel.innerHTML = '<option value="">Select Class</option>' + DB.classes.map(c=>`<option value="${c.id}">${c.name}-${c.section}</option>`).join('');
-  subjSel.innerHTML = '<option value="">All Subjects</option>' + DB.subjects.map(s=>`<option value="${s.id || s._id}">${s.name}</option>`).join('');
-  subjIdSel.innerHTML = '<option value="">Select Subject</option>' + DB.subjects.map(s=>`<option value="${s.id || s._id}">${s.name}</option>`).join('');
+  clsSel.innerHTML = '<option value="">Select Class</option>' + DB.classes.map(c=>`<option value="${c._id || c.id}">${c.name}-${c.section}</option>`).join('');
+  clsIdSel.innerHTML = '<option value="">Select Class</option>' + DB.classes.map(c=>`<option value="${c._id || c.id}">${c.name}-${c.section}</option>`).join('');
+  subjSel.innerHTML = '<option value="">All Subjects</option>' + DB.subjects.map(s=>`<option value="${s._id || s.id}">${s.name}</option>`).join('');
+  subjIdSel.innerHTML = '<option value="">Select Subject</option>' + DB.subjects.map(s=>`<option value="${s._id || s.id}">${s.name}</option>`).join('');
 
   // clear form and load
   qmClearForm();
@@ -1511,9 +1712,20 @@ async function renderStudentProfileTab(s, tab){
   if(tab==='personal') return personal;
 
   if(tab==='financial'){
-    const invoices = await _apiCall(`/fees/invoices?studentId=${s._id}`) || [];
-    const payments = await _apiCall(`/fees/payments?studentId=${s._id}`) || [];
-    const schedules = await _apiCall(`/fees/schedules?studentId=${s._id}`) || [];
+    const rawInvoices = await _apiCall(`/fees/invoices?studentId=${s._id}`) || [];
+    const rawPayments = await _apiCall(`/fees/payments?studentId=${s._id}`) || [];
+    const rawSchedules = await _apiCall(`/fees/schedules?studentId=${s._id}`) || [];
+    const unwrapArray = (res) => {
+      if (!res) return [];
+      if (Array.isArray(res)) return res;
+      if (res.data && Array.isArray(res.data)) return res.data;
+      if (res.data && res.data.data && Array.isArray(res.data.data)) return res.data.data;
+      if (res.rows && Array.isArray(res.rows)) return res.rows;
+      return [];
+    };
+    const invoices = unwrapArray(rawInvoices);
+    const payments = unwrapArray(rawPayments);
+    const schedules = unwrapArray(rawSchedules);
     const invoiceTotal = invoices.reduce((sum, inv)=>(sum+(inv.amountDue||0)),0);
     const paidTotal = payments.reduce((sum, pay)=>(sum+(pay.amount||0)),0);
     const balance = invoiceTotal - paidTotal;
@@ -1720,6 +1932,19 @@ async function renderStudentProfileTab(s, tab){
     `;
   }
 
+  if(tab==='idcard'){
+    return `
+      <div style="display:grid;gap:16px">
+        <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-p btn-sm" onclick="printStudentIdCard('${s._id}')"><i class="ti ti-printer"></i>Print</button>
+        </div>
+        <div style="display:flex;justify-content:center;">
+          ${buildStudentIdCardMarkup(s)}
+        </div>
+      </div>
+    `;
+  }
+
   return personal;
 }
 
@@ -1817,6 +2042,98 @@ function openStudentProfilePage(id){
   nav('student', null);
 }
 
+function buildStudentIdCardMarkup(s) {
+  const className = clsName(s.classId);
+  const schoolName = (window.AUTH?.user?.school?.name) || (DB.settings && DB.settings.name) || 'School Management';
+  const initials = (s.fname || '').split(' ').map(w => w[0]).join('').slice(0,1) + (s.lname || '').split(' ').map(w => w[0]).join('').slice(0,1);
+  const photo = s.photoUrl ? `<img src="${s.photoUrl}" alt="${s.fname} ${s.lname}">` : `<div class="sidc-avatar">${(initials || 'ST').toUpperCase()}</div>`;
+  return `
+    <div class="student-id-card">
+      <div class="sidc-header">
+        <div class="sidc-brand">
+          <div class="sidc-logo"><i class="ti ti-school"></i></div>
+          <div>
+            <div class="sidc-school">${schoolName}</div>
+            <div class="sidc-sub">Student Identity Card</div>
+          </div>
+        </div>
+        <div class="sidc-tag">${s.status || 'Active'}</div>
+      </div>
+      <div class="sidc-body">
+        <div class="sidc-photo">${photo}</div>
+        <div class="sidc-info">
+          <div class="sidc-name">${s.fname || ''} ${s.lname || ''}</div>
+          <div class="sidc-meta">
+            <span>Roll: ${s.roll || '—'}</span>
+            <span>Class: ${className}</span>
+          </div>
+          <div class="sidc-meta">
+            <span>Student ID</span>
+            <span>${(s._id || '').slice(-8).toUpperCase()}</span>
+          </div>
+        </div>
+      </div>
+      <div class="sidc-grid">
+        <div class="sidc-item"><b>Guardian</b><span>${s.parent || '—'}</span></div>
+        <div class="sidc-item"><b>Phone</b><span>${s.contact || '—'}</span></div>
+        <div class="sidc-item"><b>Email</b><span>${s.email || '—'}</span></div>
+        <div class="sidc-item"><b>Blood Group</b><span>${s.blood || '—'}</span></div>
+      </div>
+      <div class="sidc-footer">
+        <div class="sidc-barcode">${(s._id || '').slice(-12).toUpperCase()}</div>
+      </div>
+    </div>
+  `;
+}
+
+function printStudentIdCard(id) {
+  const s = getStu(id);
+  if (!s) return;
+  const printWindow = window.open('', '_blank', 'width=900,height=700');
+  if (!printWindow) {
+    toast('Popup blocked. Please allow popups to print the ID card.', 'e');
+    return;
+  }
+  const html = `
+    <html>
+      <head>
+        <title>Student ID Card - ${s.fname} ${s.lname}</title>
+        <style>
+          body { font-family: Arial, sans-serif; margin: 0; background: #101830; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+          .card-wrap { width: 100%; display: flex; justify-content: center; padding: 20px; }
+          .student-id-card { width: 430px; background: linear-gradient(135deg, #101830, #182040); border: 1px solid rgba(255,255,255,0.08); border-radius: 24px; color: white; overflow: hidden; box-shadow: 0 12px 28px rgba(0,0,0,0.25); }
+          .sidc-header { display:flex; align-items:center; justify-content:space-between; padding:18px 18px 12px; border-bottom:1px solid rgba(255,255,255,0.08); }
+          .sidc-brand { display:flex; align-items:center; gap:12px; }
+          .sidc-logo { width:44px; height:44px; display:flex; align-items:center; justify-content:center; border-radius:12px; background: linear-gradient(135deg, #f5c842, #c8900a); color:#08102a; font-size:20px; }
+          .sidc-school { font-size:18px; font-weight:800; color:#f5c842; }
+          .sidc-sub { font-size:11px; letter-spacing:1.2px; text-transform:uppercase; color: rgba(255,255,255,0.5); }
+          .sidc-tag { padding:7px 10px; border-radius:999px; border:1px solid rgba(245,200,66,0.35); background: rgba(245,200,66,0.08); color:#f5c842; font-size:11px; font-weight:700; letter-spacing:0.8px; text-transform:uppercase; }
+          .sidc-body { display:grid; grid-template-columns:120px 1fr; gap:18px; padding:18px; }
+          .sidc-photo { width:120px; height:120px; border-radius:18px; border:1px solid rgba(255,255,255,0.08); overflow:hidden; display:flex; align-items:center; justify-content:center; background: rgba(255,255,255,0.04); }
+          .sidc-photo img { width:100%; height:100%; object-fit:cover; }
+          .sidc-avatar { width:100%; height:100%; display:flex; align-items:center; justify-content:center; background: linear-gradient(135deg, rgba(245,200,66,0.2), rgba(74,142,245,0.15)); color:#f5c842; font-size:36px; font-weight:800; }
+          .sidc-name { font-size:28px; font-weight:800; margin-bottom:10px; }
+          .sidc-meta { display:flex; flex-wrap:wrap; gap:8px; color:#f4f4f4; font-size:12px; }
+          .sidc-meta span { background: rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); border-radius:999px; padding:5px 8px; }
+          .sidc-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:0 18px 18px; }
+          .sidc-item { background: rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius: 12px; padding:10px 12px; }
+          .sidc-item b { display:block; color: rgba(255,255,255,0.45); font-size:10px; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; }
+          .sidc-footer { padding:0 18px 18px; }
+          .sidc-barcode { border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:10px 12px; background: rgba(255,255,255,0.02); color:#f5c842; font-size:13px; letter-spacing:2px; text-align:center; font-weight:700; }
+          @media print { body { background: white; } .card-wrap { padding: 0; } }
+        </style>
+      </head>
+      <body>
+        <div class="card-wrap">${buildStudentIdCardMarkup(s)}</div>
+      </body>
+    </html>
+  `;
+  printWindow.document.write(html);
+  printWindow.document.close();
+  printWindow.focus();
+  setTimeout(() => printWindow.print(), 500);
+}
+
 async function renderStudentProfilePage(){
   const id = window.PAGE_STUDENT_ID;
   const container = document.getElementById('student-profile-content');
@@ -1827,9 +2144,9 @@ async function renderStudentProfilePage(){
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
       <div style="display:flex;gap:12px;align-items:center">
         <div style="width:88px;height:88px;border-radius:8px;overflow:hidden;background:var(--w04);display:flex;align-items:center;justify-content:center">${avHTML(s.fname+' '+s.lname,0)}</div>
-        <div><div style="font-weight:800;font-size:16px">${s.fname} ${s.lname}</div><div style="color:var(--w40)">${s.roll} · ${s.classId || '—'}</div></div>
+        <div><div style="font-weight:800;font-size:16px">${s.fname} ${s.lname}</div><div style="color:var(--w40)">${s.roll} · ${clsName(s.classId)}</div></div>
       </div>
-      <div style="display:flex;gap:8px"><button class="btn btn-p" onclick="openMod('mod-student');editStu('${id}')">Edit</button><button class="btn btn-g" onclick="openPaymentForStudent('${id}')">Record Payment</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-p" onclick="openMod('mod-student');editStu('${id}')">Edit</button><button class="btn btn-g" onclick="openPaymentForStudent('${id}')">Record Payment</button><button class="btn btn-y" onclick="printStudentIdCard('${id}')">Student ID Card</button></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
       <button class="btn btn-g btn-sm" onclick="changeStudentProfilePageTab('${id}','personal')">Personal</button>
@@ -1837,6 +2154,7 @@ async function renderStudentProfilePage(){
       <button class="btn btn-g btn-sm" onclick="changeStudentProfilePageTab('${id}','attendance')">Attendance</button>
       <button class="btn btn-g btn-sm" onclick="changeStudentProfilePageTab('${id}','grades')">Grades</button>
       <button class="btn btn-g btn-sm" onclick="changeStudentProfilePageTab('${id}','documents')">Documents</button>
+      <button class="btn btn-g btn-sm" onclick="changeStudentProfilePageTab('${id}','idcard')">ID Card</button>
     </div>
     <div id="student-profile-body" style="margin-top:12px">Loading...</div>
   `;

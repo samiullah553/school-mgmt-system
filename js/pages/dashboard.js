@@ -1,5 +1,11 @@
 // Dashboard page rendering.
 function renderDash() {
+  const userNameEl = document.getElementById("dash-user-name");
+  if (userNameEl) {
+    const name = (window.AUTH && AUTH.user && (AUTH.user.name || AUTH.user.email)) || "Admin";
+    userNameEl.textContent = name.split(" ")[0] || "Admin";
+  }
+
   console.log(
     "[DASHBOARD] renderDash called, students:",
     DB.students.length,

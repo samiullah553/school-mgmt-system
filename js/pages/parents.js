@@ -83,7 +83,7 @@ async function linkParentToCurrentStudent() {
     toast('Choose a student and a parent', 'e');
     return;
   }
-  const result = await _apiCall(`/parents/${parentId}/link-student`, 'POST', { parentId, isPrimary: true });
+  const result = await _apiCall(`/parents/${parentId}/link-student`, 'POST', { studentId, isPrimary: true });
   if (!result) return;
   const student = DB.students.find((item) => (item._id || item.id) === studentId);
   if (student) {

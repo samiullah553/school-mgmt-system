@@ -4,15 +4,24 @@ async function bootApp(){
   console.log('[APP] bootApp start');
   initAuth();
   window.AUTH = AUTH;
+
+  if (window.location.pathname.endsWith('landing.html')) {
+    const existingToken = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token');
+    if (existingToken) {
+      window.location.replace('html/index.html');
+      return;
+    }
+  }
+
   if (!isAuthenticated()) {
-    console.log('[APP] no auth token found; showing auth page');
-    nav('auth');
+    console.log('[APP] no auth token found; showing public Quran catalog');
+    nav('quran');
     return;
   }
   await _load();
   console.log('[APP] load complete, students:', DB.students.length, 'teachers:', DB.teachers.length);
   if (!isAuthenticated()) {
-    nav('auth');
+    nav('quran');
   } else {
     nav(curPage === 'auth' ? 'dashboard' : curPage);
   }

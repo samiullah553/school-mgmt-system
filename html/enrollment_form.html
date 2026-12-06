@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Quran Learning — Enrollment</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/enrollment.css">
+  </head>
+  <body>
+    <div class="card" role="main">
+      <div class="card-head">
+        <div class="logo">Q</div>
+        <div>
+          <div class="title">Quran Learning — Enrollment</div>
+          <div class="subtitle">Complete this form to join Quran classes</div>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <form id="enrollForm" action="http://localhost:5001/api/enroll" method="post" enctype="multipart/form-data" novalidate>
+          <div class="note">Required documents: Photo ID, birth proof, recent photo, and any previous course certificate.</div>
+
+          <div class="full">
+            <label for="schoolCode">School code</label>
+            <input id="schoolCode" name="schoolCode" type="text" required placeholder="Enter your school's code">
+          </div>
+
+          <div class="full">
+            <label for="studentName">Student full name</label>
+            <input id="studentName" name="studentName" type="text" required placeholder="e.g., Ahmed Khan">
+          </div>
+
+          <div>
+            <label for="dob">Date of birth</label>
+            <input id="dob" name="dob" type="date" required>
+          </div>
+
+          <div>
+            <label for="gender">Gender</label>
+            <select id="gender" name="gender">
+              <option value="">Prefer not to say</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+
+          <div class="full">
+            <label for="guardian">Guardian / Parent name</label>
+            <input id="guardian" name="guardian" type="text" required placeholder="Parent or guardian full name">
+          </div>
+
+          <div>
+            <label for="phone">Contact phone</label>
+            <input id="phone" name="phone" type="tel" required placeholder="e.g., +1-555-123-4567">
+          </div>
+
+          <div>
+            <label for="email">Email (optional)</label>
+            <input id="email" name="email" type="email" placeholder="name@example.com">
+          </div>
+
+          <div class="full">
+            <label for="address">Address</label>
+            <textarea id="address" name="address" rows="2" placeholder="Home address or locality"></textarea>
+          </div>
+
+          <div>
+            <label for="prevLevel">Previous Quran level / notes</label>
+            <input id="prevLevel" name="prevLevel" type="text" placeholder="e.g., beginner / can read basic surahs">
+          </div>
+
+          <div>
+            <label for="classType">Preferred class type</label>
+            <select id="classType" name="classType" required>
+              <option value="group">Group (regular schedule)</option>
+              <option value="one2one">One-to-one (private)</option>
+              <option value="online">Online</option>
+            </select>
+          </div>
+
+          <div class="full">
+            <label for="photo">Upload recent photo (optional)</label>
+            <div class="file-input"><input id="photo" name="photo" type="file" accept="image/*"></div>
+          </div>
+
+          <div class="full">
+            <label for="documents">Upload supporting documents (ID, birth proof)</label>
+            <div class="file-input"><input id="documents" name="documents" type="file" accept="image/*,application/pdf" multiple></div>
+          </div>
+
+          <div class="full actions">
+            <div style="color:var(--muted);font-size:13px">Fee: Registration fee 500. Tuition varies by class type.</div>
+            <div style="display:flex;gap:8px">
+              <button type="button" class="btn secondary" onclick="window.location.href='index.html'">Cancel</button>
+              <button type="submit" class="btn">Submit Enrollment</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="footer">Need help? Email <a href="mailto:admin@example.com">edumanagement@school.com</a> or call +92-3118363977</div>
+    </div>
+
+    <script src="../js/pages/enrollment.js"></script>
+  </body>
+</html>
